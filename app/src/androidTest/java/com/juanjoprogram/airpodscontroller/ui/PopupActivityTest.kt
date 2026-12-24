@@ -12,7 +12,9 @@ import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.protocol.BatteryState
 import com.juanjoprogram.airpodscontroller.protocol.BudBattery
 import com.juanjoprogram.airpodscontroller.protocol.ChargeStatus
+import com.juanjoprogram.airpodscontroller.protocol.EarPosition
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
+import com.juanjoprogram.airpodscontroller.protocol.SidePositions
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,12 +25,14 @@ import org.junit.runner.RunWith
  */
 @RunWith(AndroidJUnit4::class)
 class PopupActivityTest {
+    private var limitado = false
     private var state by mutableStateOf(state(leftOut = false, rightOut = false))
 
     private fun state(leftOut: Boolean, rightOut: Boolean) = AirPodsUiState(
-        connection = ConnectionState.Conectado,
+        connection = if (limitado) ConnectionState.Limitado else ConnectionState.Conectado,
         deviceName = "AirPods Pro",
-        currentMode = ListeningMode.NOISE_CANCELLATION,
+        currentMode = ListeningMode.NOISE_CANCELLATION.takeUnless { limitado },
+        sidePositions = if (limitado) SidePositions(side(leftOut), side(rightOut)) else null,
         battery = BatteryState(
             left = BudBattery(100, if (leftOut) ChargeStatus.DISCHARGING else ChargeStatus.CHARGING),
             right = BudBattery(96, if (rightOut) ChargeStatus.DISCHARGING else ChargeStatus.CHARGING),
@@ -36,8 +40,20 @@ class PopupActivityTest {
         ),
     )
 
+    private fun side(out: Boolean) = if (out) EarPosition.OUT_OF_EAR else EarPosition.IN_CASE
+
     @Test
-    fun laVentanaSigueALosAudifonos() {
+    fun laVentanaSigueALosAudifonos() = recorrer()
+
+    /** Como en una tablet que no abre el canal de control: la posición llega por los anuncios BLE. */
+    @Test
+    fun laVentanaTambienSeAnimaEnModoLimitado() {
+        limitado = true
+        state = state(leftOut = false, rightOut = false)
+        recorrer()
+    }
+
+    private fun recorrer() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val step = (InstrumentationRegistry.getArguments().getString("stepSeconds")?.toLong() ?: 1) * 1000
         val activity = instrumentation.startActivitySync(

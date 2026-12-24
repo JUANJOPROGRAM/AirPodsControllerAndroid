@@ -2,7 +2,9 @@ package com.juanjoprogram.airpodscontroller.bluetooth
 
 import android.bluetooth.BluetoothDevice
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
+import androidx.core.content.edit
 import com.juanjoprogram.airpodscontroller.R
 import com.juanjoprogram.airpodscontroller.diagnostics.DiagnosticLog
 import com.juanjoprogram.airpodscontroller.diagnostics.Diagnostics
@@ -51,6 +53,15 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
     private val aclConnected = mutableSetOf<String>()
     private var loggedReading: Any? = null
 
+    /**
+     * Versión del sistema en la que el canal de control no se pudo abrir. Mientras no cambie se
+     * muestra el modo limitado desde el principio y el intento se hace sin hacer esperar.
+     */
+    private val prefs = this.context.getSharedPreferences("conexion", Context.MODE_PRIVATE)
+    private var blockedSystem: String?
+        get() = prefs.getString("sistema_bloqueado", null)
+        set(value) = prefs.edit { putString("sistema_bloqueado", value) }
+
     fun refresh() {
         synchronized(lock) {
             if (_state.value.diagnosticsRunning) return
@@ -90,6 +101,16 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
         synchronized(lock) {
             userDisconnected = false
             startSessionLocked(device?.address, initialDelayMs = 0)
+        }
+    }
+
+    /** Reintento pedido por el usuario: empieza de cero, aunque ya se supiera bloqueado. */
+    fun retry() {
+        synchronized(lock) {
+            userDisconnected = false
+            blockedSystem = null
+            stopSessionLocked()
+            startSessionLocked(null, initialDelayMs = 0)
         }
     }
 
@@ -232,12 +253,15 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
             return
         }
         val gen = generation
-        setIdleLocked(ConnectionState.Conectando)
+        setIdleLocked(waitingState())
         session = scope.launch {
             delay(initialDelayMs)
             sessionLoop(gen, device, factory.strategies(adapter, device))
         }
     }
+
+    private fun waitingState(): ConnectionState =
+        if (blockedSystem == Build.FINGERPRINT) ConnectionState.Limitado else ConnectionState.Conectando
 
     private fun stopSessionLocked() {
         generation++
@@ -326,7 +350,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
         while (true) {
             synchronized(lock) {
                 if (gen != generation) return
-                setIdleLocked(ConnectionState.Conectando)
+                setIdleLocked(waitingState())
             }
             var connectedAt = 0L
             var detail = "El canal AAP se cerró"
@@ -345,6 +369,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
                     syncScannerLocked()
                 }
                 everOpened = true
+                blockedSystem = null
                 connectedAt = SystemClock.elapsedRealtime()
                 runConnection(gen, opened)
             } catch (e: CancellationException) {
@@ -373,10 +398,11 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
                     everOpened -> ConnectionState.Desconectado
                     else -> ConnectionState.Error(context.getString(R.string.error_not_connected), detail)
                 }
+                if (end == ConnectionState.Limitado) blockedSystem = Build.FINGERPRINT
                 synchronized(lock) { if (gen == generation) setIdleLocked(end) }
                 return
             }
-            synchronized(lock) { if (gen == generation) setIdleLocked(ConnectionState.Conectando) }
+            synchronized(lock) { if (gen == generation) setIdleLocked(waitingState()) }
             delay(RETRY_BASE_MS shl retries)
             retries++
             log.add("Reintento $retries de $maxRetries")

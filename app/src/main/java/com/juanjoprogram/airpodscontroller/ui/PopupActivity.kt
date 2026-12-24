@@ -64,7 +64,6 @@ import com.juanjoprogram.airpodscontroller.airPodsRepository
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
 import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.scene.AirPodsScene
-import com.juanjoprogram.airpodscontroller.scene.podPlacement
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -268,7 +267,7 @@ private fun PopupContent(
         // Cada conexión repite la entrada: estuche cerrado, se abre y salen los audífonos.
         key(openRequest) {
             AirPodsScene(
-                placement = podPlacement(state.ear, state.battery),
+                placement = state.podPlacement(),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(220.dp),

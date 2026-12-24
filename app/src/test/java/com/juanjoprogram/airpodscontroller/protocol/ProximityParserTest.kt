@@ -84,4 +84,29 @@ class ProximityParserTest {
         val full = advert("2B", "89", "54")
         for (size in 0..full.size) ProximityParser.parse(full.copyOf(size))
     }
+
+    /** Lecturas reales de la copia: los dos dentro, sale el izquierdo, salen los dos. */
+    @Test
+    fun laCopiaSeSitúaPorLaCarga() {
+        fun read(status: Int, levels: Int, flags: Int) = ProximityParser.parse(
+            ByteArray(27).also { data ->
+                listOf(0x07, 0x19, 0x01, 0x27, 0x20, status, levels, flags, 0x34, 0x00, 0x04)
+                    .forEachIndexed { i, value -> data[i] = value.toByte() }
+            },
+        )!!
+        val inside = EarPosition.IN_CASE
+        val outside = EarPosition.OUT_OF_EAR
+
+        val both = read(0x75, 0x9A, 0x33)
+        assertEquals(SidePositions(inside, inside), both.positions)
+        assertEquals(90, both.battery.left?.level)
+        assertEquals(100, both.battery.right?.level)
+        assertEquals(30, both.battery.caseBattery?.level)
+
+        assertEquals(SidePositions(outside, inside), read(0x75, 0x9A, 0x13).positions)
+
+        val none = read(0x71, 0x9A, 0x0C)
+        assertEquals(SidePositions(outside, outside), none.positions)
+        assertEquals(null, none.battery.caseBattery)
+    }
 }

@@ -218,7 +218,9 @@ class Diagnostics(
             log.add("RFCOMM TX saludo AAP")
             delay(RESPONSE_WAIT_MS)
             val answer = total - before
-            log.add("RFCOMM: respuesta al saludo: ${if (answer > 0) "$answer bytes" else "ninguna"}")
+            // Algún clon devuelve lo mismo que recibe: eso no es una respuesta.
+            val echo = answer == AapPackets.handshake().size
+            log.add("RFCOMM: respuesta al saludo: ${if (answer > 0) "$answer bytes" else "ninguna"}${if (echo) " (parece un eco)" else ""}")
         } catch (e: IOException) {
             log.add("RFCOMM: no se pudo enviar el saludo: $e")
         }

@@ -12,7 +12,9 @@ import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.protocol.BatteryState
 import com.juanjoprogram.airpodscontroller.protocol.BudBattery
 import com.juanjoprogram.airpodscontroller.protocol.ChargeStatus
+import com.juanjoprogram.airpodscontroller.protocol.EarPosition
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
+import com.juanjoprogram.airpodscontroller.protocol.SidePositions
 import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,7 +39,19 @@ class MainContentTest {
     )
 
     @Test
-    fun laPantallaConectadaSeDibuja() {
+    fun laPantallaConectadaSeDibuja() = mostrar()
+
+    @Test
+    fun elModoLimitadoSeDibuja() {
+        state = state.copy(
+            connection = ConnectionState.Limitado,
+            currentMode = null,
+            sidePositions = SidePositions(EarPosition.IN_CASE, EarPosition.OUT_OF_EAR),
+        )
+        mostrar()
+    }
+
+    private fun mostrar() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val hold = InstrumentationRegistry.getArguments().getString("holdSeconds")?.toLong() ?: 1
         val activity = instrumentation.startActivitySync(

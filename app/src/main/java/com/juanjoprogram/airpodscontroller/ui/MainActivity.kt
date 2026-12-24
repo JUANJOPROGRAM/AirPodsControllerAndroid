@@ -134,7 +134,7 @@ class MainActivity : ComponentActivity() {
                 context.safeStartActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
             },
             onConnect = ::start,
-            onRetry = { airPodsRepository.connect() },
+            onRetry = { airPodsRepository.retry() },
             onRunDiagnostics = { airPodsRepository.runDiagnostics() },
             onSelectMode = { airPodsRepository.setMode(it) },
             onSelectDevice = { airPodsRepository.connect(it) },

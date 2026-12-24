@@ -2,7 +2,12 @@
 
 App Android para cambiar el modo de escucha (Desactivado, Ambiente, Adaptativo y Cancelación) y ver la batería de unos AirPods Pro, incluidas copias que usan el mismo canal de control. No necesita root por sí misma, pero la conexión depende de la versión de Android.
 
-> **Versión de prueba.** Todavía no se ha confirmado con audífonos reales.
+## Compatibilidad
+
+El canal que cambia el modo depende del Bluetooth de cada versión de Android; ninguna app puede arreglarlo sin root.
+
+- **Control completo:** dispositivos cuyo sistema permite abrir ese canal (por ejemplo, Android 16 QPR3 en Pixel o Android 17).
+- **Control limitado:** Samsung con One UI 8.5 o anterior. La app muestra batería y posición leyendo los anuncios Bluetooth de los audífonos (Android 12 o posterior; no los emiten todo el tiempo), pero el modo solo se cambia manteniendo pulsado el tallo. Según los informes públicos, se corrige con One UI 9.
 
 ## Instalar
 
@@ -15,6 +20,8 @@ App Android para cambiar el modo de escucha (Desactivado, Ambiente, Adaptativo y
 Pulsa **Ejecutar diagnóstico** y después **Compartir informe**. El informe oculta la dirección Bluetooth completa y el contenido de los paquetes con nombre o número de serie.
 
 ## Privacidad
+
+El permiso de búsqueda Bluetooth sirve solo para leer la batería y la posición de los audífonos, no la ubicación.
 
 La app usa Internet solo para consultar y descargar versiones publicadas en GitHub. No envía datos de los audífonos, del dispositivo ni del usuario; como en cualquier conexión, GitHub ve la dirección IP. El diagnóstico solo sale del dispositivo si tú lo compartes.
 

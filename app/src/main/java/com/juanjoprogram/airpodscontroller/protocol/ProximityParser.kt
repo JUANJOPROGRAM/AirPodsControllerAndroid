@@ -14,9 +14,14 @@ object ProximityParser {
     private const val PREFIX = 0x01
 
     // Posiciones dentro de los datos de fabricante.
+    private const val MODEL = 3
     private const val STATUS = 5
     private const val PODS_BATTERY = 6
     private const val FLAGS_AND_CASE = 7
+
+    // Modelo que anuncia la copia con la que se ha medido (el mismo que los AirPods Pro 3).
+    private const val CLONE_MODEL_LOW = 0x27
+    private const val CLONE_MODEL_HIGH = 0x20
 
     /** Bytes sin cifrar tras tipo y longitud. */
     const val PUBLIC_BYTES = 9
@@ -33,6 +38,8 @@ object ProximityParser {
     fun parse(data: ByteArray): ProximityReading? {
         if (data.size < 2 + PUBLIC_BYTES) return null
         if (data.u(0) != TYPE || data.u(1) != LENGTH || data.u(2) != PREFIX) return null
+
+        if (data.u(MODEL) == CLONE_MODEL_LOW && data.u(MODEL + 1) == CLONE_MODEL_HIGH) return parseClone(data)
 
         val status = data.u(STATUS)
         val leftPrimary = status has LEFT_IS_PRIMARY
@@ -71,6 +78,37 @@ object ProximityParser {
                 left = position(if (leftPrimary) primaryInCase else secondaryInCase, leftInEar, leftLevel),
                 right = position(if (leftPrimary) secondaryInCase else primaryInCase, rightInEar, rightLevel),
             ),
+        )
+    }
+
+    /**
+     * Medido en una copia real: el byte de estado casi no cambia (sigue diciendo «los dos en el
+     * estuche» al sacar uno), así que la posición sale de la carga. El izquierdo va siempre en la
+     * mitad alta, y el nivel del estuche desaparece cuando no queda ninguno dentro.
+     */
+    private fun parseClone(data: ByteArray): ProximityReading {
+        val levels = data.u(PODS_BATTERY)
+        val flags = data.u(FLAGS_AND_CASE) shr 4
+        val leftLevel = level(levels shr 4)
+        val rightLevel = level(levels and 0x0F)
+        val leftCharging = flags has 0x02
+        val rightCharging = flags has 0x01
+        val caseLevel = level(data.u(FLAGS_AND_CASE) and 0x0F)
+        // Con el estuche a la vista y ninguno cargando no se sabe: pueden estar dentro y llenos.
+        val unclear = !leftCharging && !rightCharging && caseLevel != null
+
+        fun side(charging: Boolean) = when {
+            charging -> EarPosition.IN_CASE
+            unclear -> EarPosition.UNKNOWN
+            else -> EarPosition.OUT_OF_EAR
+        }
+        return ProximityReading(
+            battery = BatteryState(
+                left = battery(leftLevel, leftCharging),
+                right = battery(rightLevel, rightCharging),
+                caseBattery = battery(caseLevel, flags has 0x04),
+            ),
+            positions = SidePositions(side(leftCharging), side(rightCharging)),
         )
     }
 
