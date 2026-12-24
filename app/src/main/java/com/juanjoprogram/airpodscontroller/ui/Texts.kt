@@ -1,6 +1,8 @@
 package com.juanjoprogram.airpodscontroller.ui
 
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import com.juanjoprogram.airpodscontroller.R
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
 import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
@@ -31,4 +33,12 @@ fun connectionText(context: Context, state: ConnectionState): String = when (sta
     ConnectionState.Conectando -> context.getString(R.string.state_connecting)
     ConnectionState.Conectado -> context.getString(R.string.state_connected)
     is ConnectionState.Error -> state.mensaje
+}
+
+fun Context.safeStartActivity(intent: Intent) {
+    try {
+        startActivity(intent)
+    } catch (_: ActivityNotFoundException) {
+        // Algunos dispositivos carecen de pantalla para la acción solicitada.
+    }
 }

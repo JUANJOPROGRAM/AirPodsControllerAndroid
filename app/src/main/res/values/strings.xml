@@ -11,6 +11,7 @@
     <string name="mode_unknown">Modo desconocido</string>
     <string name="mode_pending">Cambiando a %1$s…</string>
     <string name="mode_unconfirmed">%1$s: orden enviada sin confirmar</string>
+    <string name="mode_unconfirmed_warning">Se envió la orden, pero los audífonos no la confirmaron.</string>
 
     <string name="state_no_permission">Falta el permiso de Bluetooth</string>
     <string name="state_bluetooth_off">Bluetooth apagado</string>
@@ -23,9 +24,47 @@
     <string name="notification_battery">Izq. %1$s · Der. %2$s · Estuche %3$s</string>
     <string name="value_unknown">–</string>
 
+    <string name="battery_section_title">Batería</string>
+    <string name="battery_left">Izquierdo</string>
+    <string name="battery_right">Derecho</string>
+    <string name="battery_case">Estuche</string>
+    <string name="battery_percent">%1$d%%</string>
+    <string name="battery_cd">%1$s: %2$s</string>
+    <string name="battery_cd_charging">%1$s: %2$s, cargando</string>
+
+    <string name="listening_mode_title">Modo auditivo</string>
+
     <string name="action_connect">Conectar</string>
+    <string name="action_retry">Reintentar</string>
     <string name="action_diagnostics">Ejecutar diagnóstico</string>
     <string name="action_share">Compartir informe</string>
+    <string name="action_allow_bluetooth">Permitir Bluetooth</string>
+    <string name="action_open_bluetooth_settings">Abrir ajustes de Bluetooth</string>
+
+    <string name="permission_explanation">La app necesita permiso de Bluetooth para detectar tus AirPods, leer su batería y cambiar el modo auditivo.</string>
+    <string name="bluetooth_off_explanation">Activa el Bluetooth en los ajustes del sistema para conectarte con tus AirPods.</string>
+    <string name="no_device_instructions">Empareja los AirPods en los ajustes de Bluetooth: abre el estuche y mantén pulsado su botón</string>
+    <string name="disconnected_explanation">Los AirPods están emparejados, pero no hay una sesión de control activa.</string>
+    <string name="error_technical_detail">Detalle técnico</string>
+
+    <string name="candidates_title">Dispositivos</string>
+    <string name="candidate_connected">Conectado</string>
+    <string name="candidate_disconnected">Desconectado</string>
+
+    <string name="overlay_title">Ventana al conectar</string>
+    <string name="overlay_explanation">Permite mostrar la ventana al abrir el estuche.</string>
+    <string name="overlay_action">Permitir ventana</string>
+    <string name="overlay_enabled">Activada</string>
+
+    <string name="diagnostics_title">Diagnóstico</string>
+    <string name="diagnostics_explanation">Tarda cerca de un minuto y cambiará de modo varias veces.</string>
+    <string name="diagnostics_running">Ejecutando diagnóstico…</string>
+    <string name="diagnostics_log_toggle">Registro</string>
+    <string name="diagnostics_log_empty">Todavía no hay entradas en el registro.</string>
+
+    <string name="popup_done">Listo</string>
+    <string name="popup_open_app">Abrir la app</string>
+
     <string name="share_subject">Diagnóstico de Control AirPods</string>
     <string name="share_title">Compartir informe</string>
 </resources>

@@ -15,6 +15,14 @@ android {
         versionName = "0.1.0"
     }
 
+    buildTypes {
+        release {
+            // Uso personal: se firma con la clave de depuración de este equipo.
+            // Para actualizar sin desinstalar, publica siempre desde el mismo equipo.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
