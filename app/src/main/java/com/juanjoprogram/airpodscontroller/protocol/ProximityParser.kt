@@ -83,16 +83,17 @@ object ProximityParser {
 
     /**
      * Medido en una copia real: el byte de estado casi no cambia (sigue diciendo «los dos en el
-     * estuche» al sacar uno), así que la posición sale de la carga. El izquierdo va siempre en la
-     * mitad alta, y el nivel del estuche desaparece cuando no queda ninguno dentro.
+     * estuche» al sacar uno), así que la posición sale de la carga. Ojo: el nivel del izquierdo va
+     * en la mitad alta, pero su carga en el bit bajo. Comprobado sacando cada uno por separado. El
+     * nivel del estuche desaparece cuando no queda ninguno dentro.
      */
     private fun parseClone(data: ByteArray): ProximityReading {
         val levels = data.u(PODS_BATTERY)
         val flags = data.u(FLAGS_AND_CASE) shr 4
         val leftLevel = level(levels shr 4)
         val rightLevel = level(levels and 0x0F)
-        val leftCharging = flags has 0x02
-        val rightCharging = flags has 0x01
+        val leftCharging = flags has 0x01
+        val rightCharging = flags has 0x02
         val caseLevel = level(data.u(FLAGS_AND_CASE) and 0x0F)
         // Con el estuche a la vista y ninguno cargando no se sabe: pueden estar dentro y llenos.
         val unclear = !leftCharging && !rightCharging && caseLevel != null

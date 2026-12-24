@@ -30,6 +30,8 @@ data class AirPodsUiState(
     val unconfirmedMode: ListeningMode? = null,
     val battery: BatteryState = BatteryState(),
     val ear: EarState? = null,
+    /** [ear] por lado; null mientras no se sepa cuál es cuál. */
+    val earPositions: SidePositions? = null,
     /** Posición por lado leída por BLE; solo sin canal AAP. */
     val sidePositions: SidePositions? = null,
     val conversationalAwareness: Boolean? = null,

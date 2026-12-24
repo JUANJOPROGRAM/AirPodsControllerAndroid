@@ -13,6 +13,7 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
+import com.juanjoprogram.airpodscontroller.AirPodsApp
 import com.juanjoprogram.airpodscontroller.R
 import com.juanjoprogram.airpodscontroller.airPodsRepository
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
@@ -32,6 +33,7 @@ import kotlinx.coroutines.launch
 class AirPodsService : Service() {
     private val scope = MainScope()
     private var observing = false
+    private val volumeGuard get() = (application as AirPodsApp).volumeGuard
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -45,6 +47,7 @@ class AirPodsService : Service() {
                 ?.let { name -> ListeningMode.entries.firstOrNull { it.name == name } }
                 ?.let { airPodsRepository.setMode(it) }
         }
+        volumeGuard.start()
         observe()
         return START_NOT_STICKY
     }
@@ -137,6 +140,7 @@ class AirPodsService : Service() {
     }
 
     override fun onDestroy() {
+        volumeGuard.stop()
         scope.cancel()
         super.onDestroy()
     }

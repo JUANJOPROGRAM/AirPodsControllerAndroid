@@ -9,7 +9,13 @@ import com.juanjoprogram.airpodscontroller.scene.podPlacement
 
 /** Dónde dibujar cada audífono: primero lo que diga BLE de cada lado y, si no, los datos AAP. */
 fun AirPodsUiState.podPlacement(): PodPlacement {
-    val known = podPlacement(ear, battery)
+    val known = when {
+        ear == null -> podPlacement(battery)
+        else -> PodPlacement(
+            left = earPositions?.left?.toSlot() ?: PodSlot.UNKNOWN,
+            right = earPositions?.right?.toSlot() ?: PodSlot.UNKNOWN,
+        )
+    }
     val placement = PodPlacement(
         left = sidePositions?.left?.toSlot() ?: known.left,
         right = sidePositions?.right?.toSlot() ?: known.right,

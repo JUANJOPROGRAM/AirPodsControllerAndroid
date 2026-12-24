@@ -80,4 +80,12 @@
 
     <string name="share_subject">Diagnóstico de Control AirPods</string>
     <string name="share_title">Compartir informe</string>
+
+    <string name="hearing_title">Cuidado de la audición</string>
+    <string name="hearing_limit_switch">Limitar el volumen</string>
+    <string name="hearing_enabled">Activado</string>
+    <string name="hearing_disabled">Desactivado</string>
+    <string name="hearing_max_volume">Volumen máximo</string>
+    <string name="hearing_percent">%1$d %%</string>
+    <string name="hearing_explanation">Mientras uses los AirPods, el volumen multimedia no pasará de este límite. Es un porcentaje del volumen máximo del dispositivo, no una medida en decibelios.</string>
 </resources>

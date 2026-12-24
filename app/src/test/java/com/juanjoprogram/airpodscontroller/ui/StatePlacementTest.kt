@@ -6,6 +6,7 @@ import com.juanjoprogram.airpodscontroller.protocol.BatteryState
 import com.juanjoprogram.airpodscontroller.protocol.BudBattery
 import com.juanjoprogram.airpodscontroller.protocol.ChargeStatus
 import com.juanjoprogram.airpodscontroller.protocol.EarPosition
+import com.juanjoprogram.airpodscontroller.protocol.EarState
 import com.juanjoprogram.airpodscontroller.protocol.SidePositions
 import com.juanjoprogram.airpodscontroller.scene.PodPlacement
 import com.juanjoprogram.airpodscontroller.scene.PodSlot
@@ -24,6 +25,21 @@ class StatePlacementTest {
     @Test
     fun otherStatesStayUnknown() {
         assertEquals(PodPlacement(), AirPodsUiState(connection = ConnectionState.Conectado).podPlacement())
+    }
+
+    @Test
+    fun earPositionsDecideOnceResolved() {
+        val state = AirPodsUiState(
+            connection = ConnectionState.Conectado,
+            battery = charging,
+            ear = EarState(EarPosition.IN_CASE, EarPosition.IN_EAR),
+        )
+        // Sin saber cuál es cuál no se mueve nada.
+        assertEquals(PodPlacement(), state.podPlacement())
+        assertEquals(
+            PodPlacement(PodSlot.IN_CASE, PodSlot.OUT),
+            state.copy(earPositions = SidePositions(EarPosition.IN_CASE, EarPosition.IN_EAR)).podPlacement(),
+        )
     }
 
     @Test

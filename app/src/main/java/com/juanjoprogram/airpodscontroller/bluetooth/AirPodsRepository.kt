@@ -37,6 +37,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
     private val factory by lazy { L2capSocketFactory(log) }
     private val client = AapClient(log)
     private val chooser = ProximityChooser()
+    private val sides = SideResolver()
     private val scanner by lazy { ProximityScanner(this.context, finder.adapter, log, ::onAdvert) }
 
     private val _state = MutableStateFlow(AirPodsUiState())
@@ -48,6 +49,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
     private var session: Job? = null
     private var connection: AapConnection? = null
     private var pendingTimeout: Job? = null
+    private var sideTimeout: Job? = null
     private var targetAddress: String? = null
     private var userDisconnected = false
     private val aclConnected = mutableSetOf<String>()
@@ -276,6 +278,8 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
 
     /** Cambia el estado de conexión y borra los datos de la sesión anterior. */
     private fun setIdleLocked(newState: ConnectionState) {
+        sideTimeout?.cancel()
+        sides.reset()
         _state.update {
             // Lo leído por BLE sigue valiendo mientras se reintenta o se queda en limitado.
             val keepBle = it.sidePositions != null &&
@@ -288,6 +292,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
                 battery = if (keepBle) it.battery else BatteryState(),
                 sidePositions = it.sidePositions.takeIf { keepBle },
                 ear = null,
+                earPositions = null,
                 conversationalAwareness = null,
             )
         }
@@ -430,13 +435,32 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
                     unconfirmedMode = null,
                 )
             }
-            is AapEvent.Battery -> updateIfCurrent(gen) { it.copy(battery = it.battery.mergedWith(event.state)) }
-            is AapEvent.EarDetection -> updateIfCurrent(gen) { it.copy(ear = event.state) }
+            is AapEvent.Battery -> synchronized(lock) {
+                if (gen != generation) return
+                val merged = _state.value.battery.mergedWith(event.state)
+                sides.onBattery(merged, SystemClock.elapsedRealtime())
+                _state.update { it.copy(battery = merged, earPositions = resolveSidesLocked()) }
+            }
+            is AapEvent.EarDetection -> synchronized(lock) {
+                if (gen != generation) return
+                val changed = event.state != _state.value.ear
+                sides.onEar(event.state, SystemClock.elapsedRealtime())
+                _state.update { it.copy(ear = event.state, earPositions = resolveSidesLocked()) }
+                if (!changed) return
+                // Si la batería no aclara el lado a tiempo, se decide con lo que haya.
+                sideTimeout?.cancel()
+                sideTimeout = scope.launch {
+                    delay(SideResolver.WAIT_MS + 100)
+                    updateIfCurrent(gen) { it.copy(earPositions = resolveSidesLocked()) }
+                }
+            }
             is AapEvent.ConversationalAwareness ->
                 updateIfCurrent(gen) { it.copy(conversationalAwareness = event.enabled) }
             is AapEvent.Other -> Unit
         }
     }
+
+    private fun resolveSidesLocked() = sides.resolve(SystemClock.elapsedRealtime())
 
     private fun ConnectionState.isLive() =
         this == ConnectionState.Conectado || this == ConnectionState.Conectando ||

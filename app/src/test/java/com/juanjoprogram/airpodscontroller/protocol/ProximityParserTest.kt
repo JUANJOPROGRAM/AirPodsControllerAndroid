@@ -85,7 +85,7 @@ class ProximityParserTest {
         for (size in 0..full.size) ProximityParser.parse(full.copyOf(size))
     }
 
-    /** Lecturas reales de la copia: los dos dentro, sale el izquierdo, salen los dos. */
+    /** Lecturas reales de la copia: los dos dentro, sale cada uno por separado, salen los dos. */
     @Test
     fun laCopiaSeSitúaPorLaCarga() {
         fun read(status: Int, levels: Int, flags: Int) = ProximityParser.parse(
@@ -103,7 +103,8 @@ class ProximityParserTest {
         assertEquals(100, both.battery.right?.level)
         assertEquals(30, both.battery.caseBattery?.level)
 
-        assertEquals(SidePositions(outside, inside), read(0x75, 0x9A, 0x13).positions)
+        assertEquals("fuera el derecho", SidePositions(inside, outside), read(0x75, 0x9A, 0x11).positions)
+        assertEquals("fuera el izquierdo", SidePositions(outside, inside), read(0x75, 0x9A, 0x21).positions)
 
         val none = read(0x71, 0x9A, 0x0C)
         assertEquals(SidePositions(outside, outside), none.positions)

@@ -171,6 +171,10 @@ internal fun MainContent(
                     }
                 }
 
+                Staggered(3, appeared) {
+                    HearingSection(Modifier.padding(top = SECTION_SPACING))
+                }
+
                 AnimatedVisibility(
                     visible = state.candidates.size > 1,
                     enter = fadeIn() + expandVertically(),
@@ -182,7 +186,7 @@ internal fun MainContent(
                     }
                 }
 
-                Staggered(3, appeared) {
+                Staggered(4, appeared) {
                     Column(
                         Modifier
                             .padding(top = SECTION_SPACING)
@@ -204,7 +208,7 @@ internal fun MainContent(
 
                 if (!updateFirst) UpdateCard(Modifier.padding(top = SECTION_SPACING))
 
-                Staggered(4, appeared) {
+                Staggered(5, appeared) {
                     DiagnosticsSection(
                         running = state.diagnosticsRunning,
                         logLines = logLines,
