@@ -159,12 +159,13 @@ class UpdateManager(private val context: Context) {
         job = scope.launch {
             try {
                 val found = withContext(Dispatchers.IO) { ReleaseParser.parse(client.latestRelease()) }
-                prefs.lastCheckMillis = System.currentTimeMillis()
                 val installed = Version.parse(installedVersion)
                 if (found != null && installed != null && found.version > installed) {
                     release = found
                     _state.value = available(found)
                 } else {
+                    // La espera solo cuenta si no hay nada nuevo: una versión pendiente se avisa siempre.
+                    prefs.lastCheckMillis = System.currentTimeMillis()
                     release = null
                     withContext(Dispatchers.IO) { updatesDir(context).deleteRecursively() }
                     _state.value = UpdateState.UpToDate(installedVersion)

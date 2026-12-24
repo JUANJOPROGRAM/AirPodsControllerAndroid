@@ -65,6 +65,8 @@ import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsDevice
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
 import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.juanjoprogram.airpodscontroller.update.updateManager
 import kotlinx.coroutines.delay
 
 private val SECTION_SPACING = 22.dp
@@ -85,6 +87,8 @@ internal fun MainContent(
     onShareReport: () -> Unit,
 ) {
     val name = state.deviceName ?: stringResource(R.string.app_name)
+    val updateState by LocalContext.current.updateManager.state.collectAsStateWithLifecycle()
+    val updateFirst = updateState.needsAttention()
     var titleBottom by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     var barBottom by remember { mutableFloatStateOf(0f) }
     val collapsed = titleBottom <= barBottom
@@ -134,6 +138,8 @@ internal fun MainContent(
                     onRetry = onRetry,
                     onRunDiagnostics = onRunDiagnostics,
                 )
+
+                if (updateFirst) UpdateCard(Modifier.padding(top = SECTION_SPACING))
 
                 Staggered(1, appeared) {
                     Column(Modifier.padding(top = SECTION_SPACING)) {
@@ -191,7 +197,7 @@ internal fun MainContent(
                     }
                 }
 
-                // UpdateCard()
+                if (!updateFirst) UpdateCard(Modifier.padding(top = SECTION_SPACING))
 
                 Staggered(4, appeared) {
                     DiagnosticsSection(

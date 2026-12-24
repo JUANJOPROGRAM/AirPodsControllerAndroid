@@ -24,6 +24,7 @@ import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.bluetooth.hasBluetoothPermission
 import com.juanjoprogram.airpodscontroller.diagnostics.shareReportIntent
 import com.juanjoprogram.airpodscontroller.service.AirPodsService
+import com.juanjoprogram.airpodscontroller.update.updateManager
 
 class MainActivity : ComponentActivity() {
     private var canDrawOverlays by mutableStateOf(false)
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
             }
         }
 
+        updateManager.checkAutomatically()
         if (savedInstanceState != null) return
         val permissions = requiredPermissions()
         if (permissions.isEmpty()) start() else permissionRequest.launch(permissions)
@@ -70,6 +72,7 @@ class MainActivity : ComponentActivity() {
         canDrawOverlays = Settings.canDrawOverlays(this)
         if (hasBluetoothPermission(this)) cannotShowBluetoothDialog = false
         airPodsRepository.refresh()
+        updateManager.onResume()
     }
 
     private fun requiredPermissions(): Array<String> = buildList {

@@ -6,7 +6,6 @@ import android.text.format.Formatter
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,8 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +43,13 @@ import com.juanjoprogram.airpodscontroller.update.UpdateRetry
 import com.juanjoprogram.airpodscontroller.update.UpdateState
 import com.juanjoprogram.airpodscontroller.update.updateManager
 import kotlin.math.roundToInt
+
+/** true si la tarjeta pide atención y debe ir arriba: hay versión nueva o está en curso. */
+internal fun UpdateState.needsAttention(): Boolean = when (this) {
+    UpdateState.Idle, UpdateState.Checking, is UpdateState.UpToDate -> false
+    is UpdateState.Failed -> retry != UpdateRetry.CHECK
+    else -> true
+}
 
 private const val NOTES_MAX_LINES = 6
 
@@ -169,7 +173,7 @@ private fun Notes(notes: String) {
             modifier = Modifier
                 .defaultMinSize(minHeight = 48.dp)
                 .clip(RoundedCornerShape(12.dp))
-                .clickable { expanded = !expanded },
+                .iosClickable(style = PressStyle.Button) { expanded = !expanded },
             contentAlignment = Alignment.CenterStart,
         ) {
             Text(
@@ -241,19 +245,7 @@ private fun CancelButton(onClick: () -> Unit) {
 
 @Composable
 private fun UpdateButton(text: String, onClick: () -> Unit, secondary: Boolean = false) {
-    Button(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 48.dp),
-        shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = if (secondary) AirPodsColors.CardSecondary else AirPodsColors.Blue,
-            contentColor = if (secondary) AirPodsColors.Blue else AirPodsColors.TextPrimary,
-        ),
-    ) {
-        Text(text = text, fontWeight = FontWeight.SemiBold)
-    }
+    IosButton(text = text, onClick = onClick, filled = !secondary)
 }
 
 private fun Context.openPage(url: String) {
