@@ -209,8 +209,8 @@ class SceneAnimator(
         val scale = caseScale.value * (0.82f + 0.18f * entering)
         val caseY = CASE_DROP * lid.value - 11f * (1f - entering)
         val caseYaw = if (reducedMotion) 0f else CASE_SWAY * sin(time * TURN / 7f) * entering
+        // Sin el giro del dedo: este se aplica una sola vez, a todo el conjunto, al dibujar.
         val caseModel = Mat4.multiply(
-            group,
             Mat4.translation(caseX.value, caseY, 0f),
             Mat4.rotationY(caseYaw),
             Mat4.scale(scale),
@@ -223,8 +223,8 @@ class SceneAnimator(
         )
 
         val items = mutableListOf(
-            DrawItem(SceneMesh.CASE_BODY, caseModel),
-            DrawItem(SceneMesh.CASE_LID, lidModel),
+            DrawItem(SceneMesh.CASE_BODY, Mat4.multiply(group, caseModel)),
+            DrawItem(SceneMesh.CASE_LID, Mat4.multiply(group, lidModel)),
         )
         val shadows = mutableListOf(shadow(group, caseX.value, 0f, 36f * scale, 17f * scale, 0.6f * entering.coerceIn(0f, 1f)))
         buds.forEach { bud ->

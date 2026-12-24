@@ -32,6 +32,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -221,7 +222,7 @@ internal fun PopupScreen(
             shape = RoundedCornerShape(36.dp),
             color = AirPodsColors.Card,
         ) {
-            PopupContent(state, close, onClosed)
+            PopupContent(state, openRequest, close, onClosed)
         }
     }
 }
@@ -229,6 +230,7 @@ internal fun PopupScreen(
 @Composable
 private fun PopupContent(
     state: AirPodsUiState,
+    openRequest: Int,
     onDone: () -> Unit,
     onOpenedApp: () -> Unit,
 ) {
@@ -263,12 +265,15 @@ private fun PopupContent(
             )
         }
 
-        AirPodsScene(
-            placement = podPlacement(state.ear, state.battery),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(220.dp),
-        )
+        // Cada conexión repite la entrada: estuche cerrado, se abre y salen los audífonos.
+        key(openRequest) {
+            AirPodsScene(
+                placement = podPlacement(state.ear, state.battery),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(220.dp),
+            )
+        }
 
         BatteryRow(battery = state.battery, modifier = side)
 

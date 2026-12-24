@@ -149,6 +149,37 @@ class SceneAnimatorTest {
         assertEquals(0f, angle(), 0.5f)
     }
 
+    /** Posición y orientación de [bud] vistas desde el estuche. */
+    private fun SceneFrame.relativeToCase(bud: DrawItem): FloatArray {
+        val m = case().model
+        val size = m[4] * m[4] + m[5] * m[5] + m[6] * m[6]
+        return FloatArray(16) { i ->
+            if (i % 4 == 3) return@FloatArray 0f
+            val column = i / 4 * 4
+            val axis = i % 4 * 4
+            (0..2).sumOf { k ->
+                val value = bud.model[column + k] - if (column == 12) m[12 + k] else 0f
+                (m[axis + k] * value / size).toDouble()
+            }.toFloat()
+        }
+    }
+
+    @Test
+    fun turningMovesCaseAndBudsAsOnePiece() {
+        for (placement in listOf(inCase, leftOut, bothOut)) {
+            val still = SceneAnimator().apply { setPlacement(placement) }.apply { run(6f) }.frame(1.7f)
+            for (angle in listOf(0.4f, 1.2f, 2.5f, -1.8f, 3.14f)) {
+                val turned = SceneAnimator().apply { setPlacement(placement) }
+                    .apply { startDrag(); drag(angle); run(6f) }.frame(1.7f)
+                still.buds().zip(turned.buds()).forEach { (a, b) ->
+                    val expected = still.relativeToCase(a)
+                    val actual = turned.relativeToCase(b)
+                    expected.indices.forEach { assertEquals("$placement a $angle rad", expected[it], actual[it], 0.02f) }
+                }
+            }
+        }
+    }
+
     /** Deja en build/scene/ las poses que usan la vista previa web y la revisión de colisiones. */
     @Test
     fun dumpFramesForPreview() {
@@ -181,10 +212,22 @@ class SceneAnimatorTest {
                 path += animator.frame(1.72f)
             }
         }
+        // Una vuelta completa con el dedo, con los audífonos guardados y con uno fuera.
+        listOf(inCase, leftOut).forEach { placement ->
+            val turning = SceneAnimator(intro = false).apply { setPlacement(placement) }
+            turning.startDrag()
+            repeat(48) {
+                turning.drag((2.0 * Math.PI / 48).toFloat())
+                turning.update(1f / 30f)
+                path += turning.frame(1.72f)
+            }
+        }
+        named["girado"] = SceneAnimator(intro = false).apply { setPlacement(inCase); startDrag(); drag(0.9f) }.frame(1.72f)
+        named["girado_atras"] = SceneAnimator(intro = false).apply { setPlacement(inCase); startDrag(); drag(2.6f) }.frame(1.72f)
         val dir = File("build/scene").apply { mkdirs() }
         File(dir, "frames.json").writeText(named.entries.joinToString(",", "{", "}") { "\"${it.key}\":${json(it.value)}" })
         File(dir, "path.json").writeText(path.joinToString(",", "[", "]") { json(it) })
-        assertEquals(8, named.size)
+        assertEquals(10, named.size)
     }
 
     private fun json(frame: SceneFrame): String {
