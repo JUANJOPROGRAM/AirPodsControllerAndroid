@@ -203,7 +203,8 @@ class SceneAnimator(
             Mat4.rotationX(CAMERA_PITCH),
         )
         val camera = floatArrayOf(0f, sin(CAMERA_PITCH) * CAMERA_DISTANCE, CAMERA_DISTANCE * kotlin.math.cos(CAMERA_PITCH))
-        val group = Mat4.rotationY(dragYaw)
+        // De lado, la esquina del estuche se acerca a la cámara: se encoge un poco para no salirse.
+        val group = Mat4.multiply(Mat4.rotationY(dragYaw), Mat4.scale(1f - 0.12f * abs(sin(dragYaw))))
 
         val entering = appear.value
         val scale = caseScale.value * (0.82f + 0.18f * entering)
