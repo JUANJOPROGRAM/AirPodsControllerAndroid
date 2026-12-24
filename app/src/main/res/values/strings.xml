@@ -75,7 +75,7 @@
     <string name="diagnostics_log_toggle">Registro</string>
     <string name="diagnostics_log_empty">Todavía no hay entradas en el registro.</string>
 
-    <string name="popup_done">Listo</string>
+    <string name="popup_close">Cerrar</string>
     <string name="popup_open_app">Abrir la app</string>
 
     <string name="share_subject">Diagnóstico de Control AirPods</string>
