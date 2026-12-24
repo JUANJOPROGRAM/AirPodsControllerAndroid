@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Control AirPods</string>
+    <string name="tile_label">Modo AirPods</string>
+    <string name="channel_name">Estado de los AirPods</string>
+
+    <string name="mode_off">Desactivado</string>
+    <string name="mode_cancellation">Cancelación</string>
+    <string name="mode_transparency">Ambiente</string>
+    <string name="mode_adaptive">Adaptativo</string>
+    <string name="mode_unknown">Modo desconocido</string>
+    <string name="mode_pending">Cambiando a %1$s…</string>
+    <string name="mode_unconfirmed">%1$s: orden enviada sin confirmar</string>
+
+    <string name="state_no_permission">Falta el permiso de Bluetooth</string>
+    <string name="state_bluetooth_off">Bluetooth apagado</string>
+    <string name="state_no_device">No hay AirPods emparejados</string>
+    <string name="state_disconnected">Desconectado</string>
+    <string name="state_connecting">Conectando…</string>
+    <string name="state_connected">Conectado</string>
+    <string name="error_connection">No se pudo abrir el canal de control. Comprueba que los AirPods estén conectados o ejecuta el diagnóstico.</string>
+
+    <string name="notification_battery">Izq. %1$s · Der. %2$s · Estuche %3$s</string>
+    <string name="value_unknown">–</string>
+
+    <string name="action_connect">Conectar</string>
+    <string name="action_diagnostics">Ejecutar diagnóstico</string>
+    <string name="action_share">Compartir informe</string>
+    <string name="share_subject">Diagnóstico de Control AirPods</string>
+    <string name="share_title">Compartir informe</string>
+</resources>
