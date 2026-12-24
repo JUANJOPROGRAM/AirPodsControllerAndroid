@@ -66,6 +66,8 @@ import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
 import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.juanjoprogram.airpodscontroller.scene.PodPlacement
+import com.juanjoprogram.airpodscontroller.scene.podPlacement
 import com.juanjoprogram.airpodscontroller.update.updateManager
 import kotlinx.coroutines.delay
 
@@ -125,6 +127,7 @@ internal fun MainContent(
                     Header(
                         name = name,
                         connection = state.connection,
+                        placement = podPlacement(state.ear, state.battery),
                         onTitleBottom = { titleBottom = it },
                     )
                 }
@@ -294,6 +297,7 @@ private fun Staggered(index: Int, alreadyShown: Boolean, content: @Composable ()
 private fun Header(
     name: String,
     connection: ConnectionState,
+    placement: PodPlacement,
     onTitleBottom: (Float) -> Unit,
 ) {
     val context = LocalContext.current
@@ -315,7 +319,7 @@ private fun Header(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        HeaderVisual()
+        HeaderVisual(placement)
         Text(
             text = name,
             style = MaterialTheme.typography.headlineLarge,

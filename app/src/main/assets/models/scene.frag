@@ -51,7 +51,7 @@ void main() {
     vec3 v = normalize(uCamera - vWorld);
     float nv = clamp(dot(n, v), 0.0, 1.0);
 
-    vec3 albedo = vec3(0.80, 0.805, 0.815);
+    vec3 albedo = vec3(0.88, 0.885, 0.895);
     float f0 = 0.045;
     float blur = 0.0;
     float gloss = 1.0;
@@ -74,7 +74,7 @@ void main() {
         blur = 0.35;
         ao = mix(0.35, 1.0, vAo);
     } else if (material == 5) { // estuche
-        albedo = vec3(0.79, 0.795, 0.805);
+        albedo = vec3(0.92, 0.925, 0.935);
     }
     if (material == 4) ao = 1.0;
 
@@ -85,7 +85,7 @@ void main() {
     float key = clamp((dot(n, keyDirection) + 0.35) / 1.35, 0.0, 1.0);
     float fill = max(dot(n, normalize(vec3(0.8, 0.05, 0.6))), 0.0);
     float height = smoothstep(-35.0, 30.0, vWorld.y);
-    float light = (mix(0.14, 0.42, sky) + 0.66 * key * key + 0.20 * fill) * mix(0.86, 1.08, height);
+    float light = (mix(0.14, 0.42, sky) + 0.66 * key * key + 0.30 * fill) * mix(0.86, 1.08, height);
     vec3 color = albedo * light * mix(vec3(ao), vec3(ao * ao), 0.25);
 
     // Reflejos y fresnel.

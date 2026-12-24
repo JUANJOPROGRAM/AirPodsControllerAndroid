@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -27,12 +26,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -56,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Velocity
@@ -159,7 +156,7 @@ private class SheetMotion(private val scope: CoroutineScope, private val hidden:
 }
 
 @Composable
-private fun PopupScreen(
+internal fun PopupScreen(
     state: AirPodsUiState,
     openRequest: Int,
     window: Window,
@@ -289,32 +286,22 @@ private fun PopupContent(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Button(
-                onClick = onDone,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .defaultMinSize(minHeight = 48.dp),
-                shape = RoundedCornerShape(16.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AirPodsColors.Blue,
-                    contentColor = AirPodsColors.TextPrimary,
-                ),
-            ) {
-                Text(text = stringResource(R.string.popup_done), fontWeight = FontWeight.SemiBold)
-            }
+            IosButton(text = stringResource(R.string.popup_done), onClick = onDone)
 
-            TextButton(
-                onClick = {
-                    context.safeStartActivity(
-                        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
-                    )
-                    onOpenedApp()
-                },
-                modifier = Modifier.defaultMinSize(minHeight = 48.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = AirPodsColors.Blue),
-            ) {
-                Text(text = stringResource(R.string.popup_open_app))
-            }
+            Text(
+                text = stringResource(R.string.popup_open_app),
+                style = MaterialTheme.typography.bodyLarge,
+                color = AirPodsColors.Blue,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .iosClickable(style = PressStyle.Button, role = Role.Button) {
+                        context.safeStartActivity(
+                            Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                        )
+                        onOpenedApp()
+                    }
+                    .padding(horizontal = 24.dp, vertical = 14.dp),
+            )
         }
     }
 }

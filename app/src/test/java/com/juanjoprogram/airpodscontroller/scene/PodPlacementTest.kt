@@ -56,4 +56,13 @@ class PodPlacementTest {
         val partial = EarState(EarPosition.UNKNOWN, EarPosition.IN_EAR)
         assertEquals(PodPlacement(), podPlacement(partial, BatteryState(left = charging)))
     }
+
+    @Test
+    fun sinDeteccionDeOrejaDecideLaCarga() {
+        val battery = BatteryState(
+            left = BudBattery(100, ChargeStatus.CHARGING),
+            right = BudBattery(100, ChargeStatus.DISCHARGING),
+        )
+        assertEquals(PodPlacement(PodSlot.IN_CASE, PodSlot.OUT), podPlacement(null, battery))
+    }
 }

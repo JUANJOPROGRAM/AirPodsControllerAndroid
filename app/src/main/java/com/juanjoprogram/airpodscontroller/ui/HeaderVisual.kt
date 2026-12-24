@@ -1,22 +1,21 @@
 package com.juanjoprogram.airpodscontroller.ui
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.juanjoprogram.airpodscontroller.scene.AirPodsScene
+import com.juanjoprogram.airpodscontroller.scene.PodPlacement
 
-/** Hueco de la cabecera a todo el ancho; aquí irá la escena 3D. */
+/** Cabecera a todo el ancho con el estuche y los audífonos en 3D. */
 @Composable
-internal fun HeaderVisual(modifier: Modifier = Modifier) {
-    Box(
+internal fun HeaderVisual(placement: PodPlacement, modifier: Modifier = Modifier) {
+    AirPodsScene(
+        placement = placement,
         modifier = modifier
             .fillMaxWidth()
-            .height(200.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        AirPodsIllustration(iconSize = 84.dp)
-    }
+            .height(220.dp),
+        intro = false,
+    )
 }
