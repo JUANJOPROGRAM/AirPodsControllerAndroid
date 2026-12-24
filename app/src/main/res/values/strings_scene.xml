@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="scene_waiting">Estuche de los audífonos abierto</string>
+    <string name="scene_both_in_case">Los dos audífonos están en el estuche</string>
+    <string name="scene_left_out">Audífono izquierdo fuera del estuche</string>
+    <string name="scene_right_out">Audífono derecho fuera del estuche</string>
+    <string name="scene_both_out">Los dos audífonos están fuera del estuche</string>
+</resources>

@@ -17,16 +17,21 @@ enum class ChargeStatus { UNKNOWN, CHARGING, DISCHARGING, DISCONNECTED }
 /** [level] es null si el valor recibido no tiene sentido. */
 data class BudBattery(val level: Int?, val status: ChargeStatus)
 
+enum class Side { LEFT, RIGHT }
+
 data class BatteryState(
     val left: BudBattery? = null,
     val right: BudBattery? = null,
     val caseBattery: BudBattery? = null,
+    /** Audífono principal: el primero listado en el paquete de batería. */
+    val primary: Side? = null,
 ) {
     /** Las notificaciones pueden traer solo algunos componentes: se conserva lo anterior. */
     fun mergedWith(newer: BatteryState) = BatteryState(
         left = newer.left ?: left,
         right = newer.right ?: right,
         caseBattery = newer.caseBattery ?: caseBattery,
+        primary = newer.primary ?: primary,
     )
 }
 

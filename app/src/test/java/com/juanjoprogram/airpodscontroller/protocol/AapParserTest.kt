@@ -32,6 +32,7 @@ class AapParserTest {
             right = BudBattery(100, ChargeStatus.DISCHARGING),
             left = BudBattery(99, ChargeStatus.CHARGING),
             caseBattery = BudBattery(17, ChargeStatus.DISCHARGING),
+            primary = Side.RIGHT,
         )
         assertEquals(AapEvent.Battery(expected), parse("04000400040003020164020104016301010801110201"))
     }
@@ -39,7 +40,7 @@ class AapParserTest {
     @Test
     fun batteryCountLargerThanDataKeepsCompleteEntries() {
         assertEquals(
-            AapEvent.Battery(BatteryState(right = BudBattery(50, ChargeStatus.DISCHARGING))),
+            AapEvent.Battery(BatteryState(right = BudBattery(50, ChargeStatus.DISCHARGING), primary = Side.RIGHT)),
             parse("04000400 0400 FF 02 01 32 02 01 04 01"),
         )
         assertTrue(parse("04000400 0400 03") is AapEvent.Other)
@@ -57,6 +58,23 @@ class AapParserTest {
         val old = BatteryState(left = BudBattery(10, ChargeStatus.DISCHARGING))
         val new = BatteryState(right = BudBattery(20, ChargeStatus.CHARGING))
         assertEquals(BatteryState(left = old.left, right = new.right), old.mergedWith(new))
+    }
+
+    @Test
+    fun firstListedPodIsPrimary() {
+        val leftFirst = parse("04000400 0400 02 04 01 63 02 01 02 01 64 02 01") as AapEvent.Battery
+        assertEquals(Side.LEFT, leftFirst.state.primary)
+        val caseFirst = parse("04000400 0400 02 08 01 11 02 01 02 01 64 02 01") as AapEvent.Battery
+        assertEquals(Side.RIGHT, caseFirst.state.primary)
+        val onlyCase = parse("04000400 0400 01 08 01 11 02 01") as AapEvent.Battery
+        assertNull(onlyCase.state.primary)
+    }
+
+    @Test
+    fun batteryMergeKeepsOrUpdatesPrimary() {
+        val old = BatteryState(primary = Side.LEFT)
+        assertEquals(Side.LEFT, old.mergedWith(BatteryState()).primary)
+        assertEquals(Side.RIGHT, old.mergedWith(BatteryState(primary = Side.RIGHT)).primary)
     }
 
     @Test

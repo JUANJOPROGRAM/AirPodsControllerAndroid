@@ -55,8 +55,8 @@ object AapParser {
                 },
             )
             state = when (packet.u(offset)) {
-                0x02 -> state.copy(right = battery)
-                0x04 -> state.copy(left = battery)
+                0x02 -> state.copy(right = battery, primary = state.primary ?: Side.RIGHT)
+                0x04 -> state.copy(left = battery, primary = state.primary ?: Side.LEFT)
                 0x08 -> state.copy(caseBattery = battery)
                 else -> state
             }
