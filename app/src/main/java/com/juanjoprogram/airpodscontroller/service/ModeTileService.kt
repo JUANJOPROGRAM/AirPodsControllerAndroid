@@ -54,7 +54,11 @@ class ModeTileService : TileService() {
         val tile = qsTile ?: return
         val connected = state.connection == ConnectionState.Conectado
         val detail = if (connected) modeText(this, state) else connectionText(this, state.connection)
-        tile.state = if (connected) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.state = when {
+            connected -> Tile.STATE_ACTIVE
+            state.connection == ConnectionState.Limitado -> Tile.STATE_UNAVAILABLE
+            else -> Tile.STATE_INACTIVE
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             tile.label = getString(R.string.tile_label)
             tile.subtitle = detail

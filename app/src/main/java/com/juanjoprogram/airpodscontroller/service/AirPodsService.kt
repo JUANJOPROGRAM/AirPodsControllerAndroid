@@ -16,6 +16,7 @@ import androidx.core.content.ContextCompat
 import com.juanjoprogram.airpodscontroller.R
 import com.juanjoprogram.airpodscontroller.airPodsRepository
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
+import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.bluetooth.hasBluetoothPermission
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
 import com.juanjoprogram.airpodscontroller.ui.MainActivity
@@ -107,16 +108,21 @@ class AirPodsService : Service() {
         val open = PendingIntent.getActivity(
             this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE,
         )
+        val limited = state.connection == ConnectionState.Limitado
+        val status = connectionText(this, state.connection)
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_headphones)
             .setContentTitle(state.deviceName ?: getString(R.string.app_name))
-            .setContentText("${connectionText(this, state.connection)} · ${modeText(this, state)}")
+            .setContentText(if (limited) status else "$status · ${modeText(this, state)}")
             .setSubText(batteryText)
             .setContentIntent(open)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-        listOf(ListeningMode.NOISE_CANCELLATION, ListeningMode.TRANSPARENCY, ListeningMode.ADAPTIVE)
-            .forEach { builder.addAction(modeAction(it)) }
+        // Sin canal de control los botones de modo no harían nada.
+        if (!limited) {
+            listOf(ListeningMode.NOISE_CANCELLATION, ListeningMode.TRANSPARENCY, ListeningMode.ADAPTIVE)
+                .forEach { builder.addAction(modeAction(it)) }
+        }
         return builder.build()
     }
 

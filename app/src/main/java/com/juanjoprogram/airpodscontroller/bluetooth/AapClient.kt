@@ -83,10 +83,12 @@ class AapClient(private val log: DiagnosticLog) {
     @Volatile
     private var preferred: String? = null
 
-    /** Prueba las estrategias en orden hasta que una conecte. */
+    /** Prueba las estrategias en orden hasta que una conecte o [StrategyPlan] se rinda. */
     suspend fun open(strategies: List<L2capStrategy>): AapConnection {
         val failures = mutableListOf<String>()
-        for (strategy in strategies.sortedByDescending { it.name == preferred }) {
+        val plan = StrategyPlan(strategies.sortedByDescending { it.name == preferred }) { it.secure }
+        while (true) {
+            val strategy = plan.next() ?: break
             var socket: BluetoothSocket? = null
             var connected = false
             try {
@@ -102,6 +104,7 @@ class AapClient(private val log: DiagnosticLog) {
             } catch (e: Exception) {
                 log.add("Falló ${strategy.name}: $e")
                 failures += "${strategy.name}: $e"
+                if (socket != null) plan.connectFailed(strategy)
             } finally {
                 if (!connected) socket?.closeQuietly()
             }

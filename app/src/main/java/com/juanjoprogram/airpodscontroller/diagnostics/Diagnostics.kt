@@ -7,15 +7,19 @@ import android.bluetooth.BluetoothSocket
 import android.content.Context
 import android.os.Build
 import com.juanjoprogram.airpodscontroller.bluetooth.AapConnection
+import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsFinder
 import com.juanjoprogram.airpodscontroller.bluetooth.L2capSocketFactory
 import com.juanjoprogram.airpodscontroller.bluetooth.L2capStrategy
+import com.juanjoprogram.airpodscontroller.bluetooth.ProximityScanner
 import com.juanjoprogram.airpodscontroller.bluetooth.closeQuietly
 import com.juanjoprogram.airpodscontroller.bluetooth.connectWithTimeout
 import com.juanjoprogram.airpodscontroller.bluetooth.hasBluetoothPermission
+import com.juanjoprogram.airpodscontroller.bluetooth.hasScanPermission
 import com.juanjoprogram.airpodscontroller.protocol.AapEvent
 import com.juanjoprogram.airpodscontroller.protocol.AapPackets
 import com.juanjoprogram.airpodscontroller.protocol.AapParser
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
+import com.juanjoprogram.airpodscontroller.protocol.ProximityParser
 import java.io.IOException
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
@@ -25,6 +29,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** Informe de compatibilidad. Las líneas van al registro, que luego se comparte. */
@@ -43,8 +48,13 @@ class Diagnostics(
         log.add("=== INICIO DEL DIAGNÓSTICO ===")
         log.add("Fabricante: ${Build.MANUFACTURER} | Modelo: ${Build.MODEL}")
         log.add("Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT}), parche ${Build.VERSION.SECURITY_PATCH}")
+        log.add("Compilación: ${Build.DISPLAY}")
+        log.add("Conectado según el sistema: ${AirPodsFinder(context).isSystemConnected(device) ?: "desconocido"}")
+        log.add("Permiso BLUETOOTH_SCAN: ${if (hasScanPermission(context)) "sí" else "no"}")
         log.add("UUID del auricular: ${device.uuids?.joinToString { it.uuid.toString() } ?: "ninguno"}")
         factory.availableConstructors().forEach { log.add("Constructor BluetoothSocket$it") }
+
+        listenAdverts(adapter)
 
         var working: L2capStrategy? = null
         for (strategy in factory.strategies(adapter, device)) {
@@ -55,6 +65,32 @@ class Diagnostics(
         val selected = working
         if (selected != null) testProtocol(selected) else probeRfcomm(device)
         log.add("=== FIN DEL DIAGNÓSTICO ===")
+    }
+
+    /** Anuncios BLE de proximidad: solo bytes sin cifrar y señal, nunca la dirección. */
+    private suspend fun listenAdverts(adapter: BluetoothAdapter) {
+        val adverts = mutableListOf<Pair<String, Int>>()
+        val scanner = ProximityScanner(context, adapter, log) { _, rssi, data ->
+            if (data.size >= 2 && data[0].toInt() == ProximityParser.TYPE) {
+                val visible = data.copyOfRange(2, minOf(data.size, 2 + ProximityParser.PUBLIC_BYTES))
+                synchronized(adverts) { adverts += Redaction.hex(visible) to rssi }
+            }
+        }
+        if (!scanner.start()) {
+            log.add("BLE: escucha no disponible (requiere Android 12 y el permiso de dispositivos cercanos)")
+            return
+        }
+        log.add("BLE: escuchando ${SCAN_MS / 1000} s")
+        try {
+            delay(SCAN_MS)
+        } finally {
+            scanner.stop()
+        }
+        val received = synchronized(adverts) { adverts.toList() }
+        log.add("BLE: ${received.size} anuncios 0x07")
+        received.groupBy({ it.first }, { it.second }).entries.take(MAX_ADVERT_LINES).forEach { (bytes, rssi) ->
+            log.add("BLE ${bytes} | ${rssi.size} veces, RSSI ${rssi.min()} a ${rssi.max()} dBm")
+        }
     }
 
     private suspend fun tryStrategy(strategy: L2capStrategy): Boolean {
@@ -156,7 +192,7 @@ class Diagnostics(
         }
     }
 
-    // Solo escucha: no se envía nada.
+    // Primero solo escucha; después envía una vez el saludo AAP por si el canal lo habla.
     private suspend fun listen(socket: BluetoothSocket) = coroutineScope {
         var total = 0
         val reader = launch(Dispatchers.IO) {
@@ -173,6 +209,19 @@ class Diagnostics(
             }
         }
         delay(LISTEN_MS)
+        val before = total
+        try {
+            withContext(Dispatchers.IO) {
+                socket.outputStream.write(AapPackets.handshake())
+                socket.outputStream.flush()
+            }
+            log.add("RFCOMM TX saludo AAP")
+            delay(RESPONSE_WAIT_MS)
+            val answer = total - before
+            log.add("RFCOMM: respuesta al saludo: ${if (answer > 0) "$answer bytes" else "ninguna"}")
+        } catch (e: IOException) {
+            log.add("RFCOMM: no se pudo enviar el saludo: $e")
+        }
         socket.closeQuietly()
         reader.join()
         log.add("RFCOMM: $total bytes recibidos")
@@ -183,6 +232,8 @@ class Diagnostics(
         const val RESPONSE_WAIT_MS = 2_000L
         const val MODE_WAIT_MS = 3_000L
         const val LISTEN_MS = 3_000L
+        const val SCAN_MS = 8_000L
+        const val MAX_ADVERT_LINES = 20
         val RFCOMM_UUIDS: List<UUID> = listOf(
             UUID.fromString("00001101-0000-1000-8000-00805f9b34fb"),
             UUID.fromString("fe010000-1234-5678-abcd-00805f9b34fb"),

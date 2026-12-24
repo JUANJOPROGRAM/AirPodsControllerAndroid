@@ -3,6 +3,7 @@ package com.juanjoprogram.airpodscontroller.bluetooth
 import com.juanjoprogram.airpodscontroller.protocol.BatteryState
 import com.juanjoprogram.airpodscontroller.protocol.EarState
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
+import com.juanjoprogram.airpodscontroller.protocol.SidePositions
 
 sealed interface ConnectionState {
     data object SinPermiso : ConnectionState
@@ -11,6 +12,9 @@ sealed interface ConnectionState {
     data object Desconectado : ConnectionState
     data object Conectando : ConnectionState
     data object Conectado : ConnectionState
+
+    /** Conectado al sistema, pero este Android no abre el canal de control. */
+    data object Limitado : ConnectionState
     data class Error(val mensaje: String, val detalle: String) : ConnectionState
 }
 
@@ -26,6 +30,8 @@ data class AirPodsUiState(
     val unconfirmedMode: ListeningMode? = null,
     val battery: BatteryState = BatteryState(),
     val ear: EarState? = null,
+    /** Posición por lado leída por BLE; solo sin canal AAP. */
+    val sidePositions: SidePositions? = null,
     val conversationalAwareness: Boolean? = null,
     val diagnosticsRunning: Boolean = false,
 )

@@ -39,6 +39,9 @@ enum class EarPosition { IN_EAR, OUT_OF_EAR, IN_CASE, UNKNOWN }
 
 data class EarState(val primary: EarPosition, val secondary: EarPosition)
 
+/** Posición ya resuelta por lado. */
+data class SidePositions(val left: EarPosition, val right: EarPosition)
+
 sealed interface AapEvent {
     data class ModeChanged(val mode: ListeningMode) : AapEvent
     data class Battery(val state: BatteryState) : AapEvent

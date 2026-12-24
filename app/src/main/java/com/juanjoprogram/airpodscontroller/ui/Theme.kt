@@ -24,6 +24,7 @@ object AirPodsColors {
     val Green = Color(0xFF30D158)
     val Yellow = Color(0xFFFFD60A)
     val Red = Color(0xFFFF453A)
+    val Amber = Color(0xFFFF9F0A)
     val Blue = Color(0xFF0A84FF)
     val StatusGray = Color(0xFF8E8E93)
     val Separator = Color(0xFF38383A)
