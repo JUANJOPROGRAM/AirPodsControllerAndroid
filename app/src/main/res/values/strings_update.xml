@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_title">Actualizaciones</string>
+    <string name="update_installed_version">Versión instalada: %1$s</string>
+    <string name="update_check">Buscar actualizaciones</string>
+    <string name="update_checking">Buscando actualizaciones…</string>
+    <string name="update_up_to_date">Tienes la última versión</string>
+    <string name="update_available">Versión %1$s disponible</string>
+    <string name="update_size">Tamaño: %1$s</string>
+    <string name="update_download">Descargar y actualizar</string>
+    <string name="update_manual_explanation">Esta versión no trae los datos necesarios para comprobar la descarga. Puedes revisarla en GitHub.</string>
+    <string name="update_open_page">Abrir la página de la versión</string>
+    <string name="update_downloading">Descargando la versión %1$s</string>
+    <string name="update_percent">%1$d %%</string>
+    <string name="update_cancel">Cancelar</string>
+    <string name="update_ready">Versión %1$s lista para instalar</string>
+    <string name="update_install">Instalar</string>
+    <string name="update_permission_explanation">Android necesita que permitas a esta app instalar actualizaciones. Activa el permiso y vuelve aquí.</string>
+    <string name="update_allow">Permitir instalación</string>
+    <string name="update_installing">Instalando la versión %1$s…</string>
+    <string name="update_retry">Reintentar</string>
+    <string name="update_notes_more">Ver más</string>
+    <string name="update_notes_less">Ver menos</string>
+    <string name="update_channel_name">Actualizaciones</string>
+    <string name="update_notification_text">App actualizada a %1$s. Toca para abrir</string>
+
+    <string name="update_error_offline">Sin conexión. Revisa Internet e inténtalo de nuevo.</string>
+    <string name="update_error_rate_limit">GitHub ha limitado las consultas. Inténtalo más tarde.</string>
+    <string name="update_error_no_releases">Todavía no hay versiones publicadas.</string>
+    <string name="update_error_http">GitHub respondió con un error (%1$d).</string>
+    <string name="update_error_invalid">La respuesta de GitHub no es válida.</string>
+    <string name="update_error_host">La descarga apunta a un sitio no permitido y se ha detenido.</string>
+    <string name="update_error_storage">No hay espacio suficiente o no se pudo guardar el archivo.</string>
+    <string name="update_error_checksum">El archivo descargado no coincide con el publicado y se ha borrado.</string>
+    <string name="update_error_unknown">No se pudo completar la actualización.</string>
+    <string name="update_error_apk_unreadable">El archivo descargado no es un APK válido.</string>
+    <string name="update_error_apk_package">El archivo descargado es de otra aplicación y se ha borrado.</string>
+    <string name="update_error_apk_not_newer">El archivo descargado no es más nuevo que la app instalada y se ha borrado.</string>
+    <string name="update_error_apk_signer">El archivo está firmado con otra clave y se ha borrado.</string>
+    <string name="update_error_aborted">Instalación cancelada.</string>
+    <string name="update_error_blocked">El sistema o una app de seguridad ha bloqueado la instalación.</string>
+    <string name="update_error_conflict">La firma o el paquete entran en conflicto con la app instalada.</string>
+    <string name="update_error_incompatible">Esta versión no es compatible con el dispositivo.</string>
+    <string name="update_error_install">Android no pudo instalar la actualización.</string>
+    <string name="update_error_system_screen">No se pudo abrir la pantalla del sistema.</string>
+</resources>

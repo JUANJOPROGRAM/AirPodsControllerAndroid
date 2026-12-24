@@ -16,7 +16,16 @@ Pulsa **Ejecutar diagnóstico** y después **Compartir informe**. El informe ocu
 
 ## Privacidad
 
-La app no tiene permiso de Internet: no envía datos a ningún sitio.
+La app usa Internet solo para consultar y descargar versiones publicadas en GitHub. No envía datos de los audífonos, del dispositivo ni del usuario; como en cualquier conexión, GitHub ve la dirección IP. El diagnóstico solo sale del dispositivo si tú lo compartes.
+
+## Actualizaciones
+
+A partir de la versión 0.2.0 la app se actualiza sola desde la sección **Actualizaciones**: busca al abrirse (como mucho cada 12 horas) o al pulsar **Buscar actualizaciones**, descarga el `.apk`, lo comprueba (tamaño, SHA-256, paquete, versión y firma) y lo instala.
+
+- La primera vez, Android pide permiso para que la app instale actualizaciones y puede pedir que confirmes la instalación. En Android 12 o posterior, las siguientes pueden instalarse sin preguntar, según el sistema.
+- Al terminar se vuelve a abrir si tiene permiso para mostrarse sobre otras apps; si no, muestra una notificación (si están permitidas).
+
+Para publicar una versión: sube `versionCode` y `versionName`, compila con `assembleRelease` en el mismo equipo (la firma debe coincidir) y crea en GitHub una release, ni borrador ni preliminar, con etiqueta como `v0.2.0` y el `.apk` adjunto.
 
 ## Compilar
 
