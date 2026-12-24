@@ -8,6 +8,8 @@
     <string name="mode_cancellation">Cancelación</string>
     <string name="mode_transparency">Ambiente</string>
     <string name="mode_adaptive">Adaptativo</string>
+    <string name="mode_cancellation_selector">Cancelación\nde ruido</string>
+    <string name="mode_cancellation_long">Cancelación de ruido</string>
     <string name="mode_unknown">Modo desconocido</string>
     <string name="mode_pending">Cambiando a %1$s…</string>
     <string name="mode_unconfirmed">%1$s: orden enviada sin confirmar</string>
@@ -28,6 +30,8 @@
     <string name="battery_left">Izquierdo</string>
     <string name="battery_right">Derecho</string>
     <string name="battery_case">Estuche</string>
+    <string name="battery_badge_left" translatable="false">L</string>
+    <string name="battery_badge_right" translatable="false">R</string>
     <string name="battery_percent">%1$d%%</string>
     <string name="battery_cd">%1$s: %2$s</string>
     <string name="battery_cd_charging">%1$s: %2$s, cargando</string>
@@ -53,8 +57,11 @@
 
     <string name="overlay_title">Ventana al conectar</string>
     <string name="overlay_explanation">Permite mostrar una ventana con la batería y los modos cuando se conecten los audífonos.</string>
-    <string name="overlay_action">Permitir ventana</string>
     <string name="overlay_enabled">Activada</string>
+    <string name="overlay_disabled">Desactivada</string>
+
+    <string name="panel_expanded">Desplegado</string>
+    <string name="panel_collapsed">Plegado</string>
 
     <string name="diagnostics_title">Diagnóstico</string>
     <string name="diagnostics_explanation">Tarda cerca de un minuto y cambiará de modo varias veces.</string>
