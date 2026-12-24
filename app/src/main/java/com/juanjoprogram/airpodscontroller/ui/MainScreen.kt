@@ -1,5 +1,6 @@
 package com.juanjoprogram.airpodscontroller.ui
 
+import android.os.Build
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.SizeTransform
@@ -50,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -57,6 +59,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,7 +70,6 @@ import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.juanjoprogram.airpodscontroller.scene.PodPlacement
-import com.juanjoprogram.airpodscontroller.scene.podPlacement
 import com.juanjoprogram.airpodscontroller.update.updateManager
 import kotlinx.coroutines.delay
 
@@ -127,7 +129,7 @@ internal fun MainContent(
                     Header(
                         name = name,
                         connection = state.connection,
-                        placement = podPlacement(state.ear, state.battery),
+                        placement = state.podPlacement(),
                         onTitleBottom = { titleBottom = it },
                     )
                 }
@@ -305,6 +307,7 @@ private fun Header(
         targetValue = when (connection) {
             ConnectionState.Conectado -> AirPodsColors.Green
             ConnectionState.Conectando -> AirPodsColors.Yellow
+            ConnectionState.Limitado -> AirPodsColors.Amber
             is ConnectionState.Error -> AirPodsColors.Red
             ConnectionState.SinPermiso,
             ConnectionState.BluetoothApagado,
@@ -426,6 +429,8 @@ private fun ConnectionSection(
                         }
                     }
 
+                    ConnectionState.Limitado -> LimitedContent(onRetry)
+
                     ConnectionState.Conectando,
                     ConnectionState.Conectado,
                     -> Unit
@@ -433,6 +438,22 @@ private fun ConnectionSection(
             }
         }
     }
+}
+
+/** El auricular suena, pero este Android no deja abrir el canal de control. */
+@Composable
+private fun LimitedContent(onRetry: () -> Unit) {
+    val tablet = LocalConfiguration.current.smallestScreenWidthDp >= 600
+    val samsung = Build.MANUFACTURER.equals("samsung", ignoreCase = true)
+    Text(
+        text = stringResource(if (tablet) R.string.limited_title_tablet else R.string.limited_title_device),
+        style = MaterialTheme.typography.bodyLarge,
+        fontWeight = FontWeight.SemiBold,
+        color = AirPodsColors.TextPrimary,
+        modifier = Modifier.semantics { heading() },
+    )
+    Explanation(stringResource(if (samsung) R.string.limited_text_samsung else R.string.limited_text))
+    IosButton(stringResource(R.string.action_retry), onRetry)
 }
 
 @Composable

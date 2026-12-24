@@ -11,6 +11,8 @@ import com.juanjoprogram.airpodscontroller.protocol.AapPackets
 import com.juanjoprogram.airpodscontroller.protocol.AapParser
 import com.juanjoprogram.airpodscontroller.protocol.BatteryState
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
+import com.juanjoprogram.airpodscontroller.protocol.ProximityParser
+import com.juanjoprogram.airpodscontroller.protocol.ProximityReading
 import java.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -32,6 +34,8 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
     private val finder = AirPodsFinder(this.context)
     private val factory by lazy { L2capSocketFactory(log) }
     private val client = AapClient(log)
+    private val chooser = ProximityChooser()
+    private val scanner by lazy { ProximityScanner(this.context, finder.adapter, log, ::onAdvert) }
 
     private val _state = MutableStateFlow(AirPodsUiState())
     val state: StateFlow<AirPodsUiState> = _state.asStateFlow()
@@ -45,6 +49,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
     private var targetAddress: String? = null
     private var userDisconnected = false
     private val aclConnected = mutableSetOf<String>()
+    private var loggedReading: Any? = null
 
     fun refresh() {
         synchronized(lock) {
@@ -53,6 +58,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
             if (problem != null) {
                 stopSessionLocked()
                 _state.value = AirPodsUiState(connection = problem)
+                syncScannerLocked()
                 return
             }
             val devices = finder.find(aclConnected)
@@ -61,16 +67,21 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
             if (devices.isEmpty()) {
                 stopSessionLocked()
                 _state.value = AirPodsUiState(connection = ConnectionState.SinDispositivo)
+                syncScannerLocked()
                 return
             }
+            val current = _state.value.connection
+            val keep = active || current is ConnectionState.Error ||
+                (current == ConnectionState.Limitado && selected?.isConnected == true)
+            if (!keep && current == ConnectionState.Limitado) setIdleLocked(ConnectionState.Desconectado)
             _state.update {
-                val keep = active || it.connection is ConnectionState.Error
                 it.copy(
                     connection = if (keep) it.connection else ConnectionState.Desconectado,
                     deviceName = selected?.name,
                     candidates = devices,
                 )
             }
+            syncScannerLocked()
         }
     }
 
@@ -129,7 +140,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
                 return
             }
             val previous = session
-            val wasActive = previous?.isActive == true
+            val wasActive = previous?.isActive == true || _state.value.connection == ConnectionState.Limitado
             stopSessionLocked()
             val device = selectDeviceLocked(null)
             val adapter = finder.adapter
@@ -138,8 +149,8 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
                 setIdleLocked(ConnectionState.SinDispositivo)
                 return
             }
-            setIdleLocked(ConnectionState.Desconectado)
             _state.update { it.copy(diagnosticsRunning = true) }
+            setIdleLocked(ConnectionState.Desconectado)
             scope.launch {
                 try {
                     previous?.join()
@@ -164,7 +175,10 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
             val address = device.address
             aclConnected += address
             userDisconnected = false
-            if (session?.isActive == true && targetAddress == address) return
+            if (session?.isActive == true && targetAddress == address) {
+                syncScannerLocked()
+                return
+            }
             startSessionLocked(address, initialDelayMs = ACL_SETTLE_MS)
         }
     }
@@ -233,21 +247,73 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
         pendingTimeout = null
         connection?.close()
         connection = null
+        _state.update { if (it.sidePositions != null) it.copy(battery = BatteryState(), sidePositions = null) else it }
     }
 
     /** Cambia el estado de conexión y borra los datos de la sesión anterior. */
     private fun setIdleLocked(newState: ConnectionState) {
         _state.update {
+            // Lo leído por BLE sigue valiendo mientras se reintenta o se queda en limitado.
+            val keepBle = it.sidePositions != null &&
+                (newState == ConnectionState.Conectando || newState == ConnectionState.Limitado)
             it.copy(
                 connection = newState,
                 currentMode = null,
                 pendingMode = null,
                 unconfirmedMode = null,
-                battery = BatteryState(),
+                battery = if (keepBle) it.battery else BatteryState(),
+                sidePositions = it.sidePositions.takeIf { keepBle },
                 ear = null,
                 conversationalAwareness = null,
             )
         }
+        syncScannerLocked()
+    }
+
+    /** Escucha BLE solo con el auricular conectado al sistema y sin canal AAP. */
+    private fun syncScannerLocked() {
+        if (scanWantedLocked()) {
+            scanner.start()
+        } else {
+            scanner.stop()
+            chooser.reset()
+            loggedReading = null
+        }
+    }
+
+    private fun scanWantedLocked(): Boolean {
+        val current = _state.value
+        val waiting = current.connection == ConnectionState.Conectando ||
+            current.connection == ConnectionState.Limitado
+        if (!waiting || connection != null || current.diagnosticsRunning) return false
+        val address = targetAddress ?: return false
+        val device = finder.device(address) ?: return false
+        return finder.isSystemConnected(device) ?: (address in aclConnected)
+    }
+
+    private fun onAdvert(id: String, rssi: Int, data: ByteArray) {
+        val reading = ProximityParser.parse(data) ?: return
+        synchronized(lock) {
+            if (!scanWantedLocked()) return
+            if (!chooser.offer(id, rssi, SystemClock.elapsedRealtime())) return
+            _state.update {
+                it.copy(battery = it.battery.mergedWith(reading.battery), sidePositions = reading.positions)
+            }
+            logReadingLocked(reading)
+        }
+    }
+
+    /** Solo la primera vez y cuando cambian batería o posición. */
+    private fun logReadingLocked(reading: ProximityReading) {
+        val battery = reading.battery.copy(primary = null)
+        val summary = battery to reading.positions
+        if (summary == loggedReading) return
+        loggedReading = summary
+        log.add(
+            "BLE: batería izq ${battery.left?.level}, der ${battery.right?.level}, " +
+                "estuche ${battery.caseBattery?.level}; " +
+                "posición izq ${reading.positions.left}, der ${reading.positions.right}",
+        )
     }
 
     private fun updateIfCurrent(gen: Int, transform: (AirPodsUiState) -> AirPodsUiState) {
@@ -256,6 +322,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
 
     private suspend fun sessionLoop(gen: Int, device: BluetoothDevice, strategies: List<L2capStrategy>) {
         var retries = 0
+        var everOpened = false
         while (true) {
             synchronized(lock) {
                 if (gen != generation) return
@@ -271,7 +338,13 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
                         return
                     }
                     connection = opened
+                    // Los datos AAP mandan: fuera lo leído por BLE.
+                    _state.update {
+                        if (it.sidePositions != null) it.copy(battery = BatteryState(), sidePositions = null) else it
+                    }
+                    syncScannerLocked()
                 }
+                everOpened = true
                 connectedAt = SystemClock.elapsedRealtime()
                 runConnection(gen, opened)
             } catch (e: CancellationException) {
@@ -290,12 +363,15 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
                 finder.isSystemConnected(device) ?: (device.address in aclConnected)
             }
             val problem = availabilityProblem()
-            val retry = problem == null && systemConnected && !userDisconnected && retries < MAX_RETRIES
+            // Si el canal nunca se abrió, basta un reintento para saber que no se va a abrir.
+            val maxRetries = if (everOpened) MAX_RETRIES else FIRST_OPEN_RETRIES
+            val retry = problem == null && systemConnected && !userDisconnected && retries < maxRetries
             if (!retry) {
-                val end = problem ?: if (connectedAt != 0L && !systemConnected) {
-                    ConnectionState.Desconectado
-                } else {
-                    ConnectionState.Error(context.getString(R.string.error_connection), detail)
+                val end = problem ?: when {
+                    systemConnected && !everOpened -> ConnectionState.Limitado
+                    systemConnected -> ConnectionState.Error(context.getString(R.string.error_connection), detail)
+                    everOpened -> ConnectionState.Desconectado
+                    else -> ConnectionState.Error(context.getString(R.string.error_not_connected), detail)
                 }
                 synchronized(lock) { if (gen == generation) setIdleLocked(end) }
                 return
@@ -303,7 +379,7 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
             synchronized(lock) { if (gen == generation) setIdleLocked(ConnectionState.Conectando) }
             delay(RETRY_BASE_MS shl retries)
             retries++
-            log.add("Reintento $retries de $MAX_RETRIES")
+            log.add("Reintento $retries de $maxRetries")
         }
     }
 
@@ -337,7 +413,8 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
     }
 
     private fun ConnectionState.isLive() =
-        this == ConnectionState.Conectado || this == ConnectionState.Conectando || this is ConnectionState.Error
+        this == ConnectionState.Conectado || this == ConnectionState.Conectando ||
+            this == ConnectionState.Limitado || this is ConnectionState.Error
 
     private companion object {
         const val CONFIRM_TIMEOUT_MS = 2_000L
@@ -345,5 +422,6 @@ class AirPodsRepository(context: Context, val log: DiagnosticLog) {
         const val RETRY_BASE_MS = 2_000L
         const val STABLE_MS = 30_000L
         const val MAX_RETRIES = 3
+        const val FIRST_OPEN_RETRIES = 1
     }
 }

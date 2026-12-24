@@ -76,7 +76,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun requiredPermissions(): Array<String> = buildList {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) add(Manifest.permission.BLUETOOTH_CONNECT)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            add(Manifest.permission.BLUETOOTH_CONNECT)
+            // Mismo grupo «Dispositivos cercanos»; sin él solo se pierde la lectura BLE.
+            add(Manifest.permission.BLUETOOTH_SCAN)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
     }.toTypedArray()
 
@@ -116,7 +120,7 @@ class MainActivity : ComponentActivity() {
         val logLines by airPodsRepository.log.lines.collectAsStateWithLifecycle()
 
         LaunchedEffect(state.connection) {
-            if (state.connection == ConnectionState.Conectado) {
+            if (state.connection == ConnectionState.Conectado || state.connection == ConnectionState.Limitado) {
                 AirPodsService.start(context)
             }
         }

@@ -11,7 +11,7 @@ import java.util.UUID
 import org.lsposed.hiddenapibypass.HiddenApiBypass
 
 /** Forma de crear un socket. [create] no conecta y puede lanzar excepción. */
-class L2capStrategy(val name: String, val create: () -> BluetoothSocket)
+class L2capStrategy(val name: String, val secure: Boolean = true, val create: () -> BluetoothSocket)
 
 /**
  * Sockets L2CAP clásicos (BR/EDR) mediante API ocultas. La API pública createL2capChannel
@@ -33,7 +33,7 @@ class L2capSocketFactory(private val log: DiagnosticLog) {
         val dev = BluetoothDevice::class.java
         val puid = ParcelUuid::class.java
 
-        fun method(name: String) = L2capStrategy("$name($PSM)") {
+        fun method(name: String, secure: Boolean = true) = L2capStrategy("$name($PSM)", secure) {
             unwrap { dev.getDeclaredMethod(name, int).apply { isAccessible = true }.invoke(device, PSM) as BluetoothSocket }
         }
 
@@ -46,7 +46,7 @@ class L2capSocketFactory(private val log: DiagnosticLog) {
         }
 
         return listOf(
-            method("createInsecureL2capSocket"),
+            method("createInsecureL2capSocket", secure = false),
             method("createL2capSocket"),
             constructor(
                 "ctor(adapter,device,type,auth,encrypt,psm,uuid)",

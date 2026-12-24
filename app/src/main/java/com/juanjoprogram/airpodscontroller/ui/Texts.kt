@@ -32,6 +32,7 @@ fun connectionText(context: Context, state: ConnectionState): String = when (sta
     ConnectionState.Desconectado -> context.getString(R.string.state_disconnected)
     ConnectionState.Conectando -> context.getString(R.string.state_connecting)
     ConnectionState.Conectado -> context.getString(R.string.state_connected)
+    ConnectionState.Limitado -> context.getString(R.string.state_limited)
     is ConnectionState.Error -> state.mensaje
 }
 

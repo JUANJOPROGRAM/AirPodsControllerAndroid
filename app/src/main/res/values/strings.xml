@@ -21,6 +21,12 @@
     <string name="state_disconnected">Desconectado</string>
     <string name="state_connecting">Conectando…</string>
     <string name="state_connected">Conectado</string>
+    <string name="state_limited">Conectado · control limitado</string>
+    <string name="error_not_connected">Los AirPods no están conectados. Conéctalos desde los ajustes de Bluetooth y vuelve a intentarlo.</string>
+    <string name="limited_title_tablet">Esta tablet aún no permite cambiar el modo</string>
+    <string name="limited_title_device">Este dispositivo aún no permite cambiar el modo</string>
+    <string name="limited_text">El sonido funciona, pero el Bluetooth de tu versión de Android bloquea el canal de control de los AirPods. Mientras tanto, cambia de modo manteniendo pulsado el tallo del audífono.</string>
+    <string name="limited_text_samsung">El sonido funciona, pero el Bluetooth de tu versión de Android bloquea el canal de control de los AirPods. En Samsung se corrige con One UI 9 (Android 17). Mientras tanto, cambia de modo manteniendo pulsado el tallo del audífono.</string>
     <string name="error_connection">No se pudo abrir el canal de control. Comprueba que los AirPods estén conectados o ejecuta el diagnóstico.</string>
 
     <string name="notification_battery">Izq. %1$s · Der. %2$s · Estuche %3$s</string>
@@ -64,7 +70,7 @@
     <string name="panel_collapsed">Plegado</string>
 
     <string name="diagnostics_title">Diagnóstico</string>
-    <string name="diagnostics_explanation">Tarda cerca de un minuto y cambiará de modo varias veces.</string>
+    <string name="diagnostics_explanation">Tarda uno o dos minutos y, si hay conexión, cambiará de modo varias veces.</string>
     <string name="diagnostics_running">Ejecutando diagnóstico…</string>
     <string name="diagnostics_log_toggle">Registro</string>
     <string name="diagnostics_log_empty">Todavía no hay entradas en el registro.</string>
