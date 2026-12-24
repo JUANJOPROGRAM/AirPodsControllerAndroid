@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>Vista previa de la escena 3D</title>
+<!--
+  Usa las mismas mallas, los mismos shaders y las mismas poses que la app.
+  Las poses las deja la prueba SceneAnimatorTest en app/build/scene/frames.json.
+  Parámetros: ?s=<nombre>  |  ?s=detalle&yaw=0&pitch=0.2  |  ?s=estuche&lid=1
+-->
+<style>
+  body { margin: 0; background: #000; font: 14px system-ui; color: #888; }
+  #sheet { width: 400px; height: 232px; background: #1c1c1e; border-radius: 36px; padding: 6px 0; }
+  canvas { display: block; width: 400px; height: 232px; }
+  #nav a { color: #0a84ff; margin-right: 10px; }
+</style>
+<div id="sheet"><canvas id="view"></canvas></div>
+<div id="nav"></div>
+<script src="preview.js"></script>
