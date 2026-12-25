@@ -12,6 +12,7 @@
     <string name="sound_right">Derecho</string>
     <string name="sound_match">Igualar</string>
     <string name="sound_equalizer">Ecualizador</string>
+    <string name="sound_equalizer_switch">Usar ecualizador</string>
     <string name="sound_equalizer_footer">Arrastra los puntos arriba o abajo; con doble toque vuelven a 0. El efecto depende del dispositivo y de la app que suena.</string>
     <string name="sound_band">%1$s, %2$s</string>
     <string name="sound_hz">%1$s Hz</string>
@@ -28,6 +29,7 @@
     <string name="sound_preset_night">Noche</string>
     <string name="sound_preset_custom">Personalizado</string>
     <string name="sound_connect">Volumen al conectar</string>
+    <string name="sound_connect_switch">Empezar siempre igual</string>
     <string name="sound_connect_level">Volumen inicial</string>
     <string name="sound_connect_footer">Al conectar los AirPods se pone este volumen una sola vez, sin pasar del límite de audición.</string>
 </resources>

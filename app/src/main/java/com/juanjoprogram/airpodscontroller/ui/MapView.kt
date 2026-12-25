@@ -78,9 +78,10 @@ private val MapGrid = Color(0xFF23262B)
 private val DarkMap = ColorFilter.colorMatrix(
     ColorMatrix(
         floatArrayOf(
-            0.47f, -1.17f, -0.12f, 0f, 221f,
-            -0.36f, -0.36f, -0.12f, 0f, 225f,
-            -0.38f, -1.29f, 0.77f, 0f, 240f,
+            // Claridad invertida y color apagado, para que destaquen los audífonos.
+            0.02f, -0.75f, -0.15f, 0f, 246f,
+            -0.38f, -0.35f, -0.15f, 0f, 247f,
+            -0.38f, -0.75f, 0.25f, 0f, 251f,
             0f, 0f, 0f, 1f, 0f,
         ),
     ),

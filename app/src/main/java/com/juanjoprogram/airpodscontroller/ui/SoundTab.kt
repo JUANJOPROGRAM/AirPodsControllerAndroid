@@ -177,7 +177,7 @@ private fun EqualizerSection(prefs: SoundPrefs, actions: SoundActions, modifier:
         SectionTitle(stringResource(R.string.sound_equalizer))
         IosGroup {
             IosSwitchRow(
-                title = stringResource(R.string.sound_equalizer),
+                title = stringResource(R.string.sound_equalizer_switch),
                 checked = prefs.eqEnabled,
                 onClick = { actions.setEqEnabled(!prefs.eqEnabled) },
                 stateText = stringResource(
@@ -261,7 +261,7 @@ private fun ConnectSection(prefs: SoundPrefs, actions: SoundActions, modifier: M
         SectionTitle(stringResource(R.string.sound_connect))
         IosGroup {
             IosSwitchRow(
-                title = stringResource(R.string.sound_connect),
+                title = stringResource(R.string.sound_connect_switch),
                 checked = prefs.connectVolumeEnabled,
                 onClick = { actions.setConnectEnabled(!prefs.connectVolumeEnabled) },
                 stateText = stringResource(

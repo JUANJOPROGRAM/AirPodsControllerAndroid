@@ -289,12 +289,14 @@ private fun PlaceCard(data: FindData, status: String, actions: FindActions, onRi
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (data.connected) AirPodsColors.Green else AirPodsColors.TextSecondary,
             )
-            Text(
-                text = stringResource(R.string.find_phone_note),
-                style = MaterialTheme.typography.bodySmall,
-                color = AirPodsColors.TextSecondary,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            if (!data.connected) {
+                Text(
+                    text = stringResource(R.string.find_phone_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AirPodsColors.TextSecondary,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
             Row(
                 modifier = Modifier.padding(top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),

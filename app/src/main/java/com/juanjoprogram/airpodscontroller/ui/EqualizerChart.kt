@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -50,6 +51,7 @@ import kotlin.math.abs
 private val CHART_HEIGHT = 230.dp
 private val PLOT_TOP = 30.dp // sitio para el valor flotante
 private val PLOT_BOTTOM = 30.dp // sitio para las frecuencias
+private val AXIS = 26.dp // sitio para los dB
 private val TOUCH_REACH = 32.dp
 private const val DOUBLE_TAP_MS = 300L
 
@@ -106,8 +108,9 @@ internal fun EqualizerChart(
                 var lastTapTime = 0L
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
-                    val column = size.width.toFloat() / SoundMath.BANDS.size
-                    val band = (down.position.x / column).toInt().coerceIn(SoundMath.BANDS.indices)
+                    val axis = AXIS.toPx()
+                    val column = (size.width - axis) / SoundMath.BANDS.size
+                    val band = ((down.position.x - axis) / column).toInt().coerceIn(SoundMath.BANDS.indices)
                     val top = PLOT_TOP.toPx()
                     val half = (size.height - top - PLOT_BOTTOM.toPx()) / 2
                     val start = latestGains[band]
@@ -155,7 +158,8 @@ internal fun EqualizerChart(
             },
     ) {
         Canvas(Modifier.matchParentSize()) {
-            val column = size.width / SoundMath.BANDS.size
+            val axis = AXIS.toPx()
+            val column = (size.width - axis) / SoundMath.BANDS.size
             val top = PLOT_TOP.toPx()
             val bottom = size.height - PLOT_BOTTOM.toPx()
             val half = (bottom - top) / 2
@@ -165,16 +169,15 @@ internal fun EqualizerChart(
             listOf(12f, 6f, 0f, -6f, -12f).forEach { level ->
                 drawLine(
                     color = if (level == 0f) AirPodsColors.Chevron else AirPodsColors.Separator,
-                    start = Offset(0f, y(level)),
+                    start = Offset(axis, y(level)),
                     end = Offset(size.width, y(level)),
                     strokeWidth = 1.dp.toPx(),
                 )
-                if (level != 0f) {
-                    drawText(measurer, gainText(level), Offset(2.dp.toPx(), y(level) + 1.dp.toPx()), labelStyle)
-                }
+                val name = measurer.measure(gainText(level), labelStyle)
+                drawText(name, topLeft = Offset(axis - 5.dp.toPx() - name.size.width, y(level) - name.size.height / 2))
             }
 
-            val points = shown.mapIndexed { band, gain -> Offset(column * (band + 0.5f), y(gain.value)) }
+            val points = shown.mapIndexed { band, gain -> Offset(axis + column * (band + 0.5f), y(gain.value)) }
             val curve = spline(points, top, bottom)
             val area = Path().apply {
                 addPath(curve)
@@ -216,7 +219,11 @@ internal fun EqualizerChart(
         }
 
         // Una franja invisible por banda para TalkBack; no recibe toques.
-        Row(Modifier.matchParentSize()) {
+        Row(
+            Modifier
+                .matchParentSize()
+                .padding(start = AXIS),
+        ) {
             gains.forEachIndexed { band, gain ->
                 val hz = SoundMath.BANDS[band].toInt()
                 val frequency = if (hz >= 1_000) {
