@@ -19,12 +19,14 @@ import com.juanjoprogram.airpodscontroller.airPodsRepository
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
 import com.juanjoprogram.airpodscontroller.bluetooth.ConnectionState
 import com.juanjoprogram.airpodscontroller.bluetooth.hasBluetoothPermission
+import com.juanjoprogram.airpodscontroller.location.LocationSaver
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
 import com.juanjoprogram.airpodscontroller.ui.MainActivity
 import com.juanjoprogram.airpodscontroller.ui.connectionText
 import com.juanjoprogram.airpodscontroller.ui.modeText
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
@@ -80,6 +82,13 @@ class AirPodsService : Service() {
     private fun observe() {
         if (observing) return
         observing = true
+        // Última ubicación cada 10 minutos mientras sigue conectado, sin wakelocks.
+        scope.launch {
+            while (true) {
+                LocationSaver.saveConnected(this@AirPodsService)
+                delay(LocationSaver.PERIOD_MS)
+            }
+        }
         scope.launch {
             val manager = getSystemService(NotificationManager::class.java)
             airPodsRepository.state
