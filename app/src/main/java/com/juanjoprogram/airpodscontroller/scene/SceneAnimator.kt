@@ -42,11 +42,12 @@ class SceneAnimator(
 
     private val buds = listOf(Bud(1f), Bud(-1f))
     private val appear = Spring(if (intro) 0f else 1f, response = 0.5f, damping = 0.82f)
-    private val lid = Spring(if (intro) 0f else 1f, response = 0.85f, damping = 0.82f)
+    private val lid = Spring(0f, response = 0.85f, damping = 0.82f)
     private val caseX = Spring(0f, response = 0.85f, damping = 0.95f)
     private val caseScale = Spring(CASE_SCALE_ALONE, response = 0.85f, damping = 0.95f)
     private var time = 0f
     private var placed = false
+    private var wantsOpen = false
 
     private var dragYaw = 0f
     private var dragVelocity = 0f
@@ -58,15 +59,15 @@ class SceneAnimator(
         if (reducedMotion) settle()
     }
 
-    /** UNKNOWN conserva la última posición conocida. */
+    /** UNKNOWN y una tapa null conservan lo último conocido. */
     fun setPlacement(placement: PodPlacement) {
         listOf(placement.left, placement.right).forEachIndexed { index, slot ->
             if (slot != PodSlot.UNKNOWN) buds[index].wantsOut = slot == PodSlot.OUT
         }
-        val known = placement.left != PodSlot.UNKNOWN || placement.right != PodSlot.UNKNOWN
-        // Sin entrada, la primera posición conocida se muestra ya colocada.
-        val snapNow = reducedMotion || (!intro && !placed && known)
-        if (known) placed = true
+        placement.open?.let { wantsOpen = it }
+        // Sin entrada, lo primero que se sabe se muestra ya colocado.
+        val snapNow = reducedMotion || (!intro && !placed)
+        placed = true
         if (snapNow) settle()
     }
 
@@ -96,7 +97,12 @@ class SceneAnimator(
         }
         time += dt
         appear.step(dt)
-        if (!intro || time >= LID_DELAY) lid.target = 1f
+        // Se cierra solo cuando los dos están ya guardados.
+        if (!wantsOpen) {
+            if (buds.all { it.travel.value <= 0.001f }) lid.target = 0f
+        } else if (!intro || time >= LID_DELAY) {
+            lid.target = 1f
+        }
         lid.step(dt)
         updateTargets()
         val moving = buds.map { it.travel.value > 0.02f && it.travel.value < 0.98f }
@@ -107,10 +113,10 @@ class SceneAnimator(
     }
 
     private fun updateTargets() {
-        val canLeave = lid.value > 0.9f && (!intro || time >= EXIT_DELAY)
+        val canLeave = wantsOpen && lid.value > 0.9f && (!intro || time >= EXIT_DELAY)
         val (left, right) = buds
         buds.forEach { bud ->
-            if (!bud.wantsOut) {
+            if (!bud.wantsOut || !wantsOpen) {
                 // Si el otro va por el aire más cerca de su hueco, se le deja entrar primero.
                 val other = if (bud === left) right else left
                 val yields = other.travel.value in 0.2f..0.9f && other.travel.value < bud.travel.value
@@ -179,9 +185,9 @@ class SceneAnimator(
     /** Estado final sin animación. */
     private fun settle() {
         appear.snap(1f)
-        lid.snap(1f)
-        buds.forEach { it.travel.snap(if (it.wantsOut) 1f else 0f) }
-        val out = buds.count { it.wantsOut }
+        lid.snap(if (wantsOpen) 1f else 0f)
+        buds.forEach { it.travel.snap(if (it.wantsOut && wantsOpen) 1f else 0f) }
+        val out = buds.count { it.travel.value == 1f }
         buds.forEachIndexed { index, bud ->
             bud.slotX.snap(if (out < 2) SLOT_SINGLE else if (index == 0) SLOT_LEFT else SLOT_RIGHT)
             bud.retreat.snap(0f)
@@ -207,8 +213,10 @@ class SceneAnimator(
         val group = Mat4.multiply(Mat4.rotationY(dragYaw), Mat4.scale(1f - 0.12f * abs(sin(dragYaw))))
 
         val entering = appear.value
+        // Al cerrarse, el rebote del muelle no puede hundir la tapa en el cuerpo.
+        val opening = lid.value.coerceAtLeast(0f)
         val scale = caseScale.value * (0.82f + 0.18f * entering)
-        val caseY = CASE_DROP * lid.value - 11f * (1f - entering)
+        val caseY = CASE_DROP * opening - 11f * (1f - entering)
         val caseYaw = if (reducedMotion) 0f else CASE_SWAY * sin(time * TURN / 7f) * entering
         // Sin el giro del dedo: este se aplica una sola vez, a todo el conjunto, al dibujar.
         val caseModel = Mat4.multiply(
@@ -219,7 +227,7 @@ class SceneAnimator(
         val lidModel = Mat4.multiply(
             caseModel,
             Mat4.translation(0f, HINGE_Y, HINGE_Z),
-            Mat4.rotationX(-LID_ANGLE * lid.value),
+            Mat4.rotationX(-LID_ANGLE * opening),
             Mat4.translation(0f, -HINGE_Y, -HINGE_Z),
         )
 

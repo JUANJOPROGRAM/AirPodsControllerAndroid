@@ -9,6 +9,8 @@ enum class PodSlot { IN_CASE, OUT, UNKNOWN }
 data class PodPlacement(
     val left: PodSlot = PodSlot.UNKNOWN,
     val right: PodSlot = PodSlot.UNKNOWN,
+    /** Tapa del estuche; null conserva como estaba. */
+    val open: Boolean? = true,
 )
 
 /**

@@ -11,6 +11,7 @@ class SceneAnimatorTest {
     private val leftOut = PodPlacement(PodSlot.OUT, PodSlot.IN_CASE)
     private val rightOut = PodPlacement(PodSlot.IN_CASE, PodSlot.OUT)
     private val bothOut = PodPlacement(PodSlot.OUT, PodSlot.OUT)
+    private val closed = PodPlacement(PodSlot.IN_CASE, PodSlot.IN_CASE, open = false)
 
     private fun SceneAnimator.run(seconds: Float) = repeat((seconds * 60).toInt()) { update(1f / 60f) }
 
@@ -35,6 +36,45 @@ class SceneAnimatorTest {
         animator.run(0.7f)
         assertEquals(1f, animator.frame(1.7f).lidCos(), 0.001f)
         animator.run(1.6f)
+        assertTrue(animator.frame(1.7f).lidCos() < 0f)
+    }
+
+    @Test
+    fun staysClosedUntilConnectedThenOpensWithBudsInside() {
+        val animator = SceneAnimator()
+        animator.setPlacement(PodPlacement(open = null))
+        animator.run(5f)
+        assertEquals(1f, animator.frame(1.7f).lidCos(), 0.001f)
+        animator.setPlacement(PodPlacement())
+        animator.run(3f)
+        val frame = animator.frame(1.7f)
+        assertTrue(frame.lidCos() < 0f)
+        frame.buds().forEach { assertTrue(abs(it.x() - frame.case().x()) < 25f) }
+    }
+
+    @Test
+    fun disconnectingStoresBudsBeforeClosing() {
+        val animator = SceneAnimator()
+        animator.setPlacement(bothOut)
+        animator.run(6f)
+        animator.setPlacement(closed)
+        repeat(360) {
+            animator.update(1f / 60f)
+            val frame = animator.frame(1.7f)
+            // Nunca se cierra con un audífono fuera.
+            if (frame.lidCos() > 0f) frame.buds().forEach { assertTrue(abs(it.x() - frame.case().x()) < 25f) }
+        }
+        assertEquals(1f, animator.frame(1.7f).lidCos(), 0.001f)
+    }
+
+    @Test
+    fun withoutIntroStartsClosedWhenDisconnectedAndOpensAnimated() {
+        val animator = SceneAnimator(intro = false)
+        animator.setPlacement(closed)
+        assertEquals(1f, animator.frame(1.7f).lidCos(), 0.001f)
+        animator.setPlacement(inCase)
+        assertEquals(1f, animator.frame(1.7f).lidCos(), 0.001f)
+        animator.run(2f)
         assertTrue(animator.frame(1.7f).lidCos() < 0f)
     }
 
@@ -83,7 +123,7 @@ class SceneAnimatorTest {
     @Test
     fun noJumpsEvenWhenInterrupted() {
         val animator = SceneAnimator()
-        val script = listOf(bothOut to 2.2f, leftOut to 0.4f, bothOut to 4f, inCase to 0.5f, rightOut to 3f, inCase to 3f)
+        val script = listOf(bothOut to 2.2f, leftOut to 0.4f, bothOut to 4f, inCase to 0.5f, rightOut to 3f, closed to 1f, bothOut to 2f, closed to 4f)
         var previous: SceneFrame? = null
         script.forEach { (placement, seconds) ->
             animator.setPlacement(placement)
@@ -204,6 +244,8 @@ class SceneAnimatorTest {
         val script = listOf(
             inCase to 2f, bothOut to 4f, inCase to 3f, leftOut to 3f, bothOut to 3f,
             rightOut to 3f, inCase to 2f, rightOut to 3f, bothOut to 0.5f, inCase to 3f,
+            // Se desconecta con los dos fuera, con uno a medio salir y al revés.
+            bothOut to 4f, closed to 4f, bothOut to 1.6f, closed to 1f, leftOut to 4f, closed to 0.8f, bothOut to 4f, closed to 4f,
         )
         script.forEach { (placement, seconds) ->
             animator.setPlacement(placement)

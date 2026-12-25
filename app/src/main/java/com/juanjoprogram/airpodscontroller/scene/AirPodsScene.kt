@@ -32,8 +32,8 @@ import com.juanjoprogram.airpodscontroller.R
 /**
  * Estuche y audífonos en 3D. Se gira arrastrando en horizontal.
  *
- * @param placement dónde está cada audífono; UNKNOWN conserva la última posición.
- * @param intro true: aparece cerrado y se abre; false: empieza ya abierto y colocado.
+ * @param placement dónde está cada audífono y si el estuche está abierto; lo desconocido se conserva.
+ * @param intro true: aparece cerrado y luego se abre; false: empieza ya colocado.
  */
 @Composable
 fun AirPodsScene(
@@ -94,11 +94,14 @@ fun AirPodsScene(
 private class LastKnown {
     private var left = PodSlot.UNKNOWN
     private var right = PodSlot.UNKNOWN
+    private var open = false
 
     fun describe(placement: PodPlacement): Int {
         if (placement.left != PodSlot.UNKNOWN) left = placement.left
         if (placement.right != PodSlot.UNKNOWN) right = placement.right
+        placement.open?.let { open = it }
         return when {
+            !open -> R.string.scene_closed
             left == PodSlot.OUT && right == PodSlot.OUT -> R.string.scene_both_out
             left == PodSlot.OUT -> R.string.scene_left_out
             right == PodSlot.OUT -> R.string.scene_right_out

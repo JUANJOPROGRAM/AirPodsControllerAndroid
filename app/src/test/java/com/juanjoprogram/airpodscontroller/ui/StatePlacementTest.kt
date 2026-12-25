@@ -18,8 +18,22 @@ class StatePlacementTest {
     private val charging = BatteryState(left = BudBattery(80, ChargeStatus.CHARGING))
 
     @Test
-    fun limitedWithoutDataShowsBothOut() {
-        assertEquals(PodPlacement(PodSlot.OUT, PodSlot.OUT), limited.podPlacement())
+    fun limitedWithoutDataKeepsThemInTheOpenCase() {
+        assertEquals(PodPlacement(open = true), limited.podPlacement())
+    }
+
+    @Test
+    fun disconnectedIsAClosedCase() {
+        val closed = PodPlacement(PodSlot.IN_CASE, PodSlot.IN_CASE, open = false)
+        listOf(
+            ConnectionState.Desconectado, ConnectionState.BluetoothApagado, ConnectionState.SinDispositivo,
+            ConnectionState.SinPermiso, ConnectionState.Error("", ""),
+        ).forEach { assertEquals(closed, limited.copy(connection = it).podPlacement()) }
+    }
+
+    @Test
+    fun connectingKeepsTheCaseAsItWas() {
+        assertEquals(PodPlacement(open = null), AirPodsUiState(connection = ConnectionState.Conectando).podPlacement())
     }
 
     @Test
