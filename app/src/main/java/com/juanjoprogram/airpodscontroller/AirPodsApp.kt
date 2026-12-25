@@ -3,6 +3,8 @@ package com.juanjoprogram.airpodscontroller
 import android.app.Application
 import android.content.Context
 import com.juanjoprogram.airpodscontroller.audio.HearingSettings
+import com.juanjoprogram.airpodscontroller.audio.SoundEngine
+import com.juanjoprogram.airpodscontroller.audio.SoundSettings
 import com.juanjoprogram.airpodscontroller.audio.VolumeGuard
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsRepository
 import com.juanjoprogram.airpodscontroller.diagnostics.DiagnosticLog
@@ -13,6 +15,8 @@ class AirPodsApp : Application() {
     val updateManager: UpdateManager by lazy { UpdateManager(this) }
     val hearingSettings: HearingSettings by lazy { HearingSettings(this) }
     val volumeGuard: VolumeGuard by lazy { VolumeGuard(this, hearingSettings) }
+    val soundSettings: SoundSettings by lazy { SoundSettings(this) }
+    val soundEngine: SoundEngine by lazy { SoundEngine(this, soundSettings, hearingSettings) }
 }
 
 val Context.airPodsRepository: AirPodsRepository

@@ -108,7 +108,7 @@ internal fun HearingSection(modifier: Modifier = Modifier) {
 
 /** Deslizador al estilo iOS: se puede tocar o arrastrar en horizontal. */
 @Composable
-private fun PercentSlider(
+internal fun PercentSlider(
     percent: Int,
     label: String,
     valueText: String,
@@ -116,16 +116,23 @@ private fun PercentSlider(
     onSelect: (Int) -> Unit,
     onCancel: () -> Unit,
     modifier: Modifier = Modifier,
+    range: IntRange = VolumeLimit.MIN_PERCENT..VolumeLimit.MAX_PERCENT,
+    step: Int = VolumeLimit.STEP_PERCENT,
 ) {
-    val range = VolumeLimit.MIN_PERCENT..VolumeLimit.MAX_PERCENT
     val currentOnDrag by rememberUpdatedState(onDrag)
     val currentOnSelect by rememberUpdatedState(onSelect)
     val currentOnCancel by rememberUpdatedState(onCancel)
 
+    /** El valor del rango y del paso más cercano. */
+    fun snap(value: Float): Int {
+        val inRange = value.coerceIn(range.first.toFloat(), range.last.toFloat())
+        return range.first + ((inRange - range.first) / step).roundToInt() * step
+    }
+
     /** Porcentaje que corresponde a una posición horizontal. */
     fun percentAt(x: Float, width: Int, thumb: Float): Int {
         val fraction = ((x - thumb / 2) / (width - thumb)).coerceIn(0f, 1f)
-        return VolumeLimit.sanitizePercent((range.first + fraction * (range.last - range.first)).roundToInt())
+        return snap(range.first + fraction * (range.last - range.first))
     }
 
     BoxWithConstraints(
@@ -138,10 +145,10 @@ private fun PercentSlider(
                 progressBarRangeInfo = ProgressBarRangeInfo(
                     current = percent.toFloat(),
                     range = range.first.toFloat()..range.last.toFloat(),
-                    steps = (range.last - range.first) / VolumeLimit.STEP_PERCENT - 1,
+                    steps = (range.last - range.first) / step - 1,
                 )
                 setProgress { target ->
-                    currentOnSelect(VolumeLimit.sanitizePercent(target.roundToInt()))
+                    currentOnSelect(snap(target))
                     true
                 }
             }

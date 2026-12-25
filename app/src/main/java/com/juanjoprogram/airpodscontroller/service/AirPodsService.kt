@@ -34,6 +34,7 @@ class AirPodsService : Service() {
     private val scope = MainScope()
     private var observing = false
     private val volumeGuard get() = (application as AirPodsApp).volumeGuard
+    private val soundEngine get() = (application as AirPodsApp).soundEngine
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -49,6 +50,7 @@ class AirPodsService : Service() {
         }
         if (intent?.action == ACTION_LOWER_VOLUME) volumeGuard.alert.lowerVolume()
         volumeGuard.start()
+        soundEngine.start()
         observe()
         return START_NOT_STICKY
     }
@@ -142,6 +144,7 @@ class AirPodsService : Service() {
 
     override fun onDestroy() {
         volumeGuard.stop()
+        soundEngine.stop()
         scope.cancel()
         super.onDestroy()
     }
