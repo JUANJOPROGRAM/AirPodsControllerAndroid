@@ -187,6 +187,10 @@ internal fun MainContent(
                 }
 
                 Staggered(4, appeared) {
+                    ControlSection(Modifier.padding(top = SECTION_SPACING))
+                }
+
+                Staggered(5, appeared) {
                     Column(
                         Modifier
                             .padding(top = SECTION_SPACING)
@@ -208,7 +212,7 @@ internal fun MainContent(
 
                 if (!updateFirst) UpdateCard(Modifier.padding(top = SECTION_SPACING))
 
-                Staggered(5, appeared) {
+                Staggered(6, appeared) {
                     DiagnosticsSection(
                         running = state.diagnosticsRunning,
                         logLines = logLines,

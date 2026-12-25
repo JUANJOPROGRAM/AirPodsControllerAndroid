@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="control_title">Centro de control</string>
+    <string name="control_add">Añadir control</string>
+    <string name="control_added">Añadido</string>
+    <string name="control_already_added">Ya estaba</string>
+    <string name="control_add_failed">No se pudo añadir</string>
+    <string name="control_footer">Toca el control para cambiar de modo. Mantenlo pulsado para ver todos los modos y el volumen.</string>
+    <string name="control_footer_manual">Para añadirlo, despliega los Ajustes rápidos, toca editar (el lápiz) y arrastra «Modo AirPods».</string>
+    <string name="control_limited">Este dispositivo no permite cambiar el modo. Mantén pulsado el tallo del audífono.</string>
+    <string name="control_volume">Volumen multimedia</string>
+</resources>

@@ -47,6 +47,21 @@
             android:taskAffinity=""
             android:theme="@style/Theme.AirPods.Popup" />
 
+        <!-- Se abre al mantener pulsado el azulejo. -->
+        <activity
+            android:name=".ui.ControlActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/tile_label"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:theme="@style/Theme.AirPods.Popup">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE_PREFERENCES" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".service.AirPodsService"
             android:exported="false"
