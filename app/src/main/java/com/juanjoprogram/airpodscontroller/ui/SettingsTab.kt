@@ -167,7 +167,7 @@ private fun DiagnosticsSection(
 
 /** Fila desplegable con texto monoespaciado. */
 @Composable
-private fun ExpandablePanel(
+internal fun ExpandablePanel(
     title: String,
     text: String,
     expanded: Boolean,
