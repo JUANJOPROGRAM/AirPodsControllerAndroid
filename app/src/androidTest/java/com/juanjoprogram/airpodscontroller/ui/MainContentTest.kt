@@ -51,7 +51,12 @@ class MainContentTest {
         mostrar()
     }
 
-    private fun mostrar() {
+    @Test
+    fun lasDemasPestanasSeDibujan() {
+        MainTab.entries.filter { it != MainTab.HOME }.forEach(::mostrar)
+    }
+
+    private fun mostrar(tab: MainTab = MainTab.HOME) {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val hold = InstrumentationRegistry.getArguments().getString("holdSeconds")?.toLong() ?: 1
         val activity = instrumentation.startActivitySync(
@@ -74,6 +79,7 @@ class MainContentTest {
                         onSelectDevice = {},
                         onRequestOverlay = {},
                         onShareReport = {},
+                        initialTab = tab,
                     )
                 }
             }

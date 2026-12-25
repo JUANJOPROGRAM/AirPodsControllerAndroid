@@ -131,11 +131,12 @@ half4 main(float2 p) {
 
     half grey = dot(color, half3(0.299, 0.587, 0.114));
     color = mix(half3(grey), color, 1.5);
-    color = mix(color * 0.62, half3(0.17, 0.17, 0.18), 0.42);
+    color = mix(color * 0.74, half3(0.24, 0.24, 0.26), 0.36);
+    color += half3(0.05 * (1.0 - p.y / size.y));
 
     float light = dot(normal, normalize(float2(-0.55, -0.84)));
     float rim = smoothstep(0.90, 1.0, 1.0 - depth / radius);
-    color += half3(rim * (0.10 + 0.34 * pow(abs(light), 3.0)));
+    color += half3(rim * (0.12 + 0.42 * pow(abs(light), 3.0)));
     return half4(clamp(color, 0.0, 1.0), 1.0);
 }
 """
@@ -266,9 +267,9 @@ private fun DrawScope.drawGlass(glass: GraphicsLayer, backdrop: GlassBackdrop, o
     val area = IntSize(size.width.roundToInt(), size.height.roundToInt())
     glass.renderEffect = glassEffect(
         size = area,
-        blur = 5.dp.toPx(),
-        edge = 22.dp.toPx(),
-        bend = 26.dp.toPx(),
+        blur = 4.dp.toPx(),
+        edge = 26.dp.toPx(),
+        bend = 34.dp.toPx(),
     ).asComposeRenderEffect()
     glass.clip = true
     glass.record(size = area) {

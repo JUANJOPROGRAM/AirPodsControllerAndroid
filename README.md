@@ -1,6 +1,6 @@
 # Control AirPods para Android
 
-App Android para cambiar el modo de escucha (Desactivado, Ambiente, Adaptativo y Cancelación) y ver la batería de unos AirPods Pro, incluidas copias que usan el mismo canal de control. No necesita root por sí misma, pero la conexión depende de la versión de Android.
+App Android para unos AirPods Pro, incluidas copias que usan el mismo canal de control: modo de escucha (Desactivado, Ambiente, Adaptativo y Cancelación), batería, ecualizador, volumen de cada audífono y última ubicación conocida. No necesita root por sí misma, pero la conexión depende de la versión de Android.
 
 ## Compatibilidad
 
@@ -8,6 +8,13 @@ El canal que cambia el modo depende del Bluetooth de cada versión de Android; n
 
 - **Control completo:** dispositivos cuyo sistema permite abrir ese canal (por ejemplo, Android 16 QPR3 en Pixel o Android 17).
 - **Control limitado:** Samsung con One UI 8.5 o anterior. La app muestra batería y posición leyendo los anuncios Bluetooth de los audífonos (Android 12 o posterior; no los emiten todo el tiempo), pero el modo solo se cambia manteniendo pulsado el tallo. Según los informes públicos, se corrige con One UI 9.
+
+## Pestañas
+
+- **Inicio:** los audífonos en 3D, el modo de escucha y la batería.
+- **Sonido:** volumen, nivel de cada audífono, ecualizador y cuidado de la audición. El ecualizador usa los efectos de audio de Android sobre la mezcla general; no todos los dispositivos ni todas las apps lo respetan.
+- **Buscar:** dónde estaba el teléfono la última vez que tuvo conectados los audífonos, un medidor de cercanía y un sonido para encontrarlos. Los AirPods no tienen GPS y la red Buscar de Apple no está abierta a otras apps, así que no se puede saber si alguien los movió después.
+- **Ajustes:** dispositivos, centro de control, ventana al conectar, actualizaciones y diagnóstico.
 
 ## Instalar
 
@@ -23,7 +30,9 @@ Pulsa **Ejecutar diagnóstico** y después **Compartir informe**. El informe ocu
 
 El permiso de búsqueda Bluetooth sirve solo para leer la batería y la posición de los audífonos, no la ubicación.
 
-La app usa Internet solo para consultar y descargar versiones publicadas en GitHub. No envía datos de los audífonos, del dispositivo ni del usuario; como en cualquier conexión, GitHub ve la dirección IP. El diagnóstico solo sale del dispositivo si tú lo compartes.
+La ubicación es opcional y solo se usa en **Buscar**. Se guarda en el dispositivo, no aparece en el diagnóstico y se puede borrar. Para guardarla con la app cerrada, Android exige «Permitir siempre». El mapa descarga imágenes de OpenStreetMap, que ve la zona consultada y la dirección IP; la dirección aproximada la resuelve el servicio de geocodificación del sistema.
+
+Por lo demás, la app usa Internet solo para consultar y descargar versiones publicadas en GitHub. No envía datos de los audífonos ni del usuario; como en cualquier conexión, GitHub ve la dirección IP. El diagnóstico solo sale del dispositivo si tú lo compartes.
 
 ## Actualizaciones
 
