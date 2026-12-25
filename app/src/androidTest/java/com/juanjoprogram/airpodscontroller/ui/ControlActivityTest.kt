@@ -45,7 +45,7 @@ class ControlActivityTest {
     @Test
     fun tocarUnModoLoCambia() = mostrar {
         val node = buscar(instrumentation.uiAutomation.rootInActiveWindow, "Ambiente")
-        assertNotNull(node)
+        assertNotNull(arbol(instrumentation.uiAutomation.rootInActiveWindow), node)
         node!!.performAction(AccessibilityNodeInfo.ACTION_CLICK)
         Thread.sleep(500)
         assertEquals(ListeningMode.TRANSPARENCY, state.currentMode)
@@ -63,9 +63,15 @@ class ControlActivityTest {
         mostrar()
     }
 
+    /** Lo que ve la accesibilidad, para entender un fallo. */
+    private fun arbol(node: AccessibilityNodeInfo?): String = if (node == null) "nada" else
+        "[${node.packageName} ${node.text} ${node.contentDescription} ${node.isClickable}" +
+            (0 until node.childCount).joinToString("") { arbol(node.getChild(it)) } + "]"
+
     private fun buscar(node: AccessibilityNodeInfo?, description: String): AccessibilityNodeInfo? {
         if (node == null) return null
-        if (node.contentDescription?.toString() == description && node.isClickable) return node
+        // Compose pone la descripción en un hijo del botón.
+        if (node.contentDescription?.toString() == description) return node.takeIf { it.isClickable } ?: node.parent
         for (i in 0 until node.childCount) {
             buscar(node.getChild(i), description)?.let { return it }
         }

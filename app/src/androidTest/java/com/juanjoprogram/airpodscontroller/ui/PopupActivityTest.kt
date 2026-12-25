@@ -16,6 +16,7 @@ import com.juanjoprogram.airpodscontroller.protocol.EarPosition
 import com.juanjoprogram.airpodscontroller.protocol.ListeningMode
 import com.juanjoprogram.airpodscontroller.protocol.SidePositions
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -51,6 +52,29 @@ class PopupActivityTest {
         limitado = true
         state = state(leftOut = false, rightOut = false)
         recorrer()
+    }
+
+    /** Se cierra el estuche: la hoja baja sola, pero no si vuelven a conectarse enseguida. */
+    @Test
+    fun laVentanaSeCierraSolaAlDesconectar() {
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val activity = instrumentation.startActivitySync(
+            Intent(instrumentation.targetContext, PopupActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        ) as PopupActivity
+        val connected = state
+        instrumentation.runOnMainSync {
+            activity.setContent { AirPodsTheme { PopupScreen(state, 0, activity.window) { activity.finish() } } }
+        }
+        Thread.sleep(3_000)
+        instrumentation.runOnMainSync { state = connected.copy(connection = ConnectionState.Desconectado) }
+        Thread.sleep(600)
+        instrumentation.runOnMainSync { state = connected }
+        Thread.sleep(3_000)
+        assertFalse(activity.isFinishing)
+        instrumentation.runOnMainSync { state = connected.copy(connection = ConnectionState.Desconectado) }
+        Thread.sleep(4_000)
+        assertTrue(activity.isFinishing || activity.isDestroyed)
     }
 
     private fun recorrer() {
