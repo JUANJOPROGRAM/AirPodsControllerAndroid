@@ -31,8 +31,9 @@ fun distanceMeters(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Doub
     return 2 * 6_371_000.0 * asin(min(1.0, sqrt(a)))
 }
 
+/** Solo se conserva la última: guardar por dónde se ha ido no aporta nada aquí. */
 object SeenHistory {
-    const val MAX = 20
+    const val MAX = 1
     const val MERGE_METERS = 60.0
     const val POOR_ACCURACY_M = 200f
     const val RECENT_MS = 10 * 60_000L

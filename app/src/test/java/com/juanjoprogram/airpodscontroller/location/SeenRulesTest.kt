@@ -22,10 +22,10 @@ class SeenRulesTest {
     }
 
     @Test
-    fun guardaComoMucho20LaMasRecientePrimero() {
+    fun soloConservaLaMasReciente() {
         var history = emptyList<LastSeen>()
         repeat(25) { history = SeenHistory.add(history, seen(lat = 48.0 + it * 0.01, time = it * 1_000L)) }
-        assertEquals(20, history.size)
+        assertEquals(1, history.size)
         assertEquals(24_000L, history.first().timeMs)
     }
 
@@ -35,7 +35,8 @@ class SeenRulesTest {
         val bad = seen(lat = 48.9, accuracy = 900f, time = 60_000)
         assertEquals(good, SeenHistory.add(good, bad))
         // Pasado un rato ya sirve.
-        assertEquals(2, SeenHistory.add(good, bad.copy(timeMs = SeenHistory.RECENT_MS + 1)).size)
+        val later = bad.copy(timeMs = SeenHistory.RECENT_MS + 1)
+        assertEquals(listOf(later), SeenHistory.add(good, later))
     }
 
     @Test

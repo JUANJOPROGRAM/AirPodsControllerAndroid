@@ -32,7 +32,7 @@
     <string name="find_allow_always">Permitir siempre</string>
     <string name="find_only_in_use">Con «Mientras se usa la app» solo se guarda con la app abierta. Para guardar al desconectarlos, elige «Permitir siempre».</string>
     <string name="find_always_title">Guardar con la app cerrada</string>
-    <string name="find_always_text">Los audífonos suelen desconectarse con la app cerrada. En la siguiente pantalla elige «Permitir todo el tiempo». La posición no sale de este teléfono.</string>
+    <string name="find_always_text">Los audífonos suelen desconectarse con la app cerrada. En la siguiente pantalla elige «Permitir todo el tiempo». La ubicación se guarda solo en este teléfono.</string>
     <string name="find_always_confirm">Continuar</string>
     <string name="find_nearby_title">Encontrar cerca</string>
     <string name="find_nearby_start">Empezar</string>
