@@ -89,15 +89,32 @@ internal fun rememberMediaVolume(): MediaVolume {
 /** Cápsula gruesa de iOS: se arrastra en horizontal o se toca. El arrastre vertical queda para la hoja. */
 @Composable
 internal fun VolumeSlider(volume: MediaVolume, modifier: Modifier = Modifier) {
+    CapsuleSlider(
+        fraction = volume.fraction,
+        steps = volume.steps,
+        label = stringResource(R.string.control_volume),
+        onChange = volume.set,
+        modifier = modifier,
+    )
+}
+
+/** La cápsula del volumen, para cualquier valor de 0 a 1. */
+@Composable
+internal fun CapsuleSlider(
+    fraction: Float,
+    steps: Int,
+    label: String,
+    onChange: (Float) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val label = stringResource(R.string.control_volume)
-    val latest by rememberUpdatedState(volume)
+    val latest by rememberUpdatedState(onChange)
     // Mientras se arrastra manda el dedo, no el paso que devuelve el sistema.
     var dragged by remember { mutableStateOf<Float?>(null) }
-    val settled by animateFloatAsState(volume.fraction, label = "volume")
+    val settled by animateFloatAsState(fraction, label = "volume")
     var width by remember { mutableFloatStateOf(0f) }
     val iconColor by animateColorAsState(
-        targetValue = if ((dragged ?: volume.fraction) > 0.13f) AirPodsColors.Separator else AirPodsColors.TextPrimary,
+        targetValue = if ((dragged ?: fraction) > 0.13f) AirPodsColors.Separator else AirPodsColors.TextPrimary,
         label = "volumeIcon",
     )
 
@@ -117,13 +134,13 @@ internal fun VolumeSlider(volume: MediaVolume, modifier: Modifier = Modifier) {
                 )
             }
             .pointerInput(rtl) {
-                detectTapGestures { latest.set(sliderFraction(it.x, size.width.toFloat(), rtl)) }
+                detectTapGestures { latest(sliderFraction(it.x, size.width.toFloat(), rtl)) }
             }
             .pointerInput(rtl) {
                 fun follow(x: Float) {
-                    val fraction = sliderFraction(x, size.width.toFloat(), rtl)
-                    dragged = fraction
-                    latest.set(fraction)
+                    val value = sliderFraction(x, size.width.toFloat(), rtl)
+                    dragged = value
+                    latest(value)
                 }
                 detectHorizontalDragGestures(
                     onDragStart = { follow(it.x) },
@@ -138,9 +155,9 @@ internal fun VolumeSlider(volume: MediaVolume, modifier: Modifier = Modifier) {
             .semantics {
                 contentDescription = label
                 progressBarRangeInfo =
-                    ProgressBarRangeInfo(volume.fraction, 0f..1f, (volume.steps - 1).coerceAtLeast(0))
+                    ProgressBarRangeInfo(fraction, 0f..1f, (steps - 1).coerceAtLeast(0))
                 setProgress {
-                    latest.set(it)
+                    latest(it)
                     true
                 }
             },

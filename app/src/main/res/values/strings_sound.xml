@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_status_applied">Se aplica ahora a tus AirPods</string>
+    <string name="sound_status_apps">Se aplica ahora solo a las apps compatibles</string>
+    <string name="sound_status_waiting">Se aplicará al conectarlos</string>
+    <string name="sound_status_neutral">Sin cambios: el sonido está como siempre</string>
+    <string name="sound_status_unsupported">Este dispositivo no permite cambiar el sonido de otras apps</string>
+    <string name="sound_status_no_ears">Aquí no se puede separar cada audífono</string>
+    <string name="sound_volume">Volumen</string>
+    <string name="sound_ears">Cada audífono</string>
+    <string name="sound_left">Izquierdo</string>
+    <string name="sound_right">Derecho</string>
+    <string name="sound_match">Igualar</string>
+    <string name="sound_equalizer">Ecualizador</string>
+    <string name="sound_equalizer_footer">Arrastra los puntos arriba o abajo; con doble toque vuelven a 0. El efecto depende del dispositivo y de la app que suena.</string>
+    <string name="sound_band">%1$s, %2$s</string>
+    <string name="sound_hz">%1$s Hz</string>
+    <string name="sound_khz">%1$s kHz</string>
+    <string name="sound_db">%1$s dB</string>
+    <string name="sound_preset_flat">Plano</string>
+    <string name="sound_preset_bass">Graves +</string>
+    <string name="sound_preset_voice">Voces</string>
+    <string name="sound_preset_treble">Agudos +</string>
+    <string name="sound_preset_rock">Rock</string>
+    <string name="sound_preset_pop">Pop</string>
+    <string name="sound_preset_electronic">Electrónica</string>
+    <string name="sound_preset_acoustic">Acústica</string>
+    <string name="sound_preset_night">Noche</string>
+    <string name="sound_preset_custom">Personalizado</string>
+    <string name="sound_connect">Volumen al conectar</string>
+    <string name="sound_connect_level">Volumen inicial</string>
+    <string name="sound_connect_footer">Al conectar los AirPods se pone este volumen una sola vez, sin pasar del límite de audición.</string>
+</resources>

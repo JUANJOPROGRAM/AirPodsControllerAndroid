@@ -140,7 +140,7 @@ class VolumeGuard(
 }
 
 /** true si la música sale ahora por Bluetooth. */
-private fun isBluetoothMediaOutput(context: Context): Boolean {
+internal fun isBluetoothMediaOutput(context: Context): Boolean {
     val audio = context.getSystemService(AudioManager::class.java)
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
         return audio.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
