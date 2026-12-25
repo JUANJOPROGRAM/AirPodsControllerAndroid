@@ -10,7 +10,7 @@ import android.view.View
 @SuppressLint("ViewConstructor")
 internal class SceneTextureView(
     context: Context,
-    intro: Boolean,
+    private val intro: Boolean,
     private val reducedMotion: Boolean,
     private val onFailed: () -> Unit,
 ) : TextureView(context), TextureView.SurfaceTextureListener {
@@ -57,10 +57,11 @@ internal class SceneTextureView(
 
     override fun onSurfaceTextureAvailable(surface: SurfaceTexture, width: Int, height: Int) {
         renderThread = SceneThread(
-            assets = context.assets,
+            assets = context.applicationContext.assets,
             surfaceTexture = surface,
             animator = animator,
             continuous = !reducedMotion,
+            calmStart = !intro,
             onFailed = { post { onFailed() } },
         )
         renderThread?.resize(width, height)

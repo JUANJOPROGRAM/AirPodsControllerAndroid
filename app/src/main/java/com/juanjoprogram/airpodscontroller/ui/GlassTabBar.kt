@@ -6,7 +6,6 @@ import android.graphics.Shader
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -40,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.GraphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
@@ -76,7 +77,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
 import kotlin.math.roundToInt
-import kotlinx.coroutines.flow.collectLatest
 
 private val BAR_HEIGHT = 64.dp
 private val BAR_MARGIN = 10.dp
@@ -201,12 +201,18 @@ private class GlassShaders {
     private val bar = RuntimeShader(BAR_SHADER)
     private val drop = RuntimeShader(DROP_SHADER)
 
+    private var barSize = Size.Unspecified
+    private var barEffect: RenderEffect? = null
+
+    /** El mismo mientras no cambie el tamaño: así Android no recalcula el cristal si nada se mueve. */
     fun bar(size: Size, blur: Float, dp: Float): RenderEffect {
+        barEffect?.let { if (size == barSize) return it }
+        barSize = size
         bar.lens(Offset(size.width / 2, size.height / 2), Size(size.width / 2, size.height / 2), 22 * dp, 44 * dp, dp)
         return RenderEffect.createChainEffect(
             RenderEffect.createRuntimeShaderEffect(bar, "content"),
             RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP),
-        )
+        ).also { barEffect = it }
     }
 
     fun drop(center: Offset, extent: Size, lift: Float, dp: Float): RenderEffect {
@@ -247,10 +253,11 @@ internal fun GlassTabBar(
     var dragging by remember { mutableStateOf(false) }
     val latestSelect by rememberUpdatedState(onSelect)
     val index = tabs.indexOf(selected)
-    // Posición de la gota y adónde va, en pestañas.
-    val position = remember { Animatable(index.toFloat()) }
+    val motion = remember { DropMotion(index.toFloat()) }
     var finger by remember { mutableFloatStateOf(index.toFloat()) }
-    val travelling by remember(index) { derivedStateOf { abs(position.value - index) > 0.04f } }
+    // Derivados: la barra no se recompone en cada fotograma.
+    val nearest by remember { derivedStateOf { motion.position.roundToInt() } }
+    val travelling by remember(index) { derivedStateOf { abs(motion.position - index) > 0.04f } }
     val lift by animateFloatAsState(
         targetValue = if (dragging || (travelling && !reduceMotion)) 1f else 0f,
         animationSpec = if (reduceMotion) snap() else spring(dampingRatio = 0.55f, stiffness = 420f),
@@ -258,14 +265,15 @@ internal fun GlassTabBar(
     )
 
     LaunchedEffect(index, dragging, reduceMotion) {
-        snapshotFlow { if (dragging) finger else index.toFloat() }.collectLatest { target ->
-            when {
-                reduceMotion -> position.snapTo(target)
-                // Va un poco por detrás del dedo: así se estira como el agua.
-                dragging -> position.animateTo(target, spring(dampingRatio = 0.75f, stiffness = 700f))
-                else -> position.animateTo(target, spring(dampingRatio = 0.72f, stiffness = 320f))
-            }
+        if (reduceMotion) {
+            snapshotFlow { if (dragging) finger else index.toFloat() }.collect { motion.snap(it) }
         }
+        var last = withFrameNanos { it }
+        do {
+            val now = withFrameNanos { it }
+            val arrived = motion.step(if (dragging) finger else index.toFloat(), (now - last) / 1e9f, dragging)
+            last = now
+        } while (dragging || !arrived)
     }
 
     Box(
@@ -275,6 +283,7 @@ internal fun GlassTabBar(
             .widthIn(max = 420.dp)
             .fillMaxWidth()
             .height(BAR_HEIGHT)
+            .graphicsLayer {}
             .onGloballyPositioned { origin = it.positionInRoot() }
             .drawWithContent {
                 if (shaders == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
@@ -284,7 +293,7 @@ internal fun GlassTabBar(
                 bar.record { this@drawWithContent.drawContent() }
                 drawLayer(bar)
                 if (lift > 0.01f) {
-                    val shape = dropShape(position.value, position.velocity, lift, tabs.size, rtl)
+                    val shape = dropShape(motion.position, motion.velocity, lift, tabs.size, rtl)
                     drawDrop(drop, bar, backdrop, origin, shaders, shape, lift)
                 }
             }
@@ -343,7 +352,7 @@ internal fun GlassTabBar(
                     drawGlass(glass, backdrop, origin, shaders)
                     // Con cristal, al levantarse la sustituye la gota.
                     val rest = if (shaders == null) 1f else (1f - lift).coerceIn(0f, 1f)
-                    val shape = dropShape(position.value, position.velocity, lift, tabs.size, rtl)
+                    val shape = dropShape(motion.position, motion.velocity, lift, tabs.size, rtl)
                     drawPill(shape, rest, lift, outlined = shaders == null)
                 }
                 .padding(horizontal = PILL_INSET)
@@ -354,7 +363,7 @@ internal fun GlassTabBar(
                 TabItem(
                     tab = tab,
                     selected = tab == selected,
-                    highlighted = position.value.roundToInt() == tabIndex,
+                    highlighted = nearest == tabIndex,
                     onClick = {
                         if (tab != selected) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelect(tab)

@@ -1,0 +1,6 @@
+HSPLcom/juanjoprogram/airpodscontroller/AirPodsApp;->**(**)**
+HSPLcom/juanjoprogram/airpodscontroller/AirPodsAppKt;->**(**)**
+HSPLcom/juanjoprogram/airpodscontroller/scene/**;->**(**)**
+HSPLcom/juanjoprogram/airpodscontroller/ui/**;->**(**)**
+HSPLcom/juanjoprogram/airpodscontroller/bluetooth/**;->**(**)**
+Lcom/juanjoprogram/airpodscontroller/**;

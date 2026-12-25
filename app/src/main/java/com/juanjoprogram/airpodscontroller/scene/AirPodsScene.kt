@@ -57,6 +57,8 @@ fun AirPodsScene(
 
     Box(
         modifier = modifier
+            // Capa propia: cada fotograma del 3D no obliga a redibujar el resto de la pantalla.
+            .graphicsLayer {}
             .semantics { contentDescription = description }
             .pointerInput(Unit) {
                 val tracker = VelocityTracker()

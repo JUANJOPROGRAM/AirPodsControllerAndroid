@@ -11,13 +11,16 @@ android {
         applicationId = "com.juanjoprogram.airpodscontroller"
         minSdk = 28
         targetSdk = 36
-        versionCode = 8
-        versionName = "2.0.1"
+        versionCode = 9
+        versionName = "2.0.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             // Uso personal: se firma con la clave de depuración de este equipo.
             // Para actualizar sin desinstalar, publica siempre desde el mismo equipo.
             signingConfig = signingConfigs.getByName("debug")
