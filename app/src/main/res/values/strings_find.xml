@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_default_name">AirPods</string>
+    <string name="find_empty_title">¿Dónde los dejaste?</string>
+    <string name="find_empty_text">La app puede guardar dónde estaba este teléfono la última vez que estuvo conectado a tus audífonos. Los AirPods no tienen GPS.</string>
+    <string name="find_waiting_title">Aún no hay ubicación</string>
+    <string name="find_waiting_text">Se guardará al conectar los audífonos.</string>
+    <string name="find_activate">Activar</string>
+    <string name="find_paused">Ahora no se guardan ubicaciones nuevas.</string>
+    <string name="find_connected_now">Conectados ahora</string>
+    <string name="find_seen_now">Vistos hace un momento</string>
+    <string name="find_seen_minutes">Vistos hace %1$d min</string>
+    <string name="find_seen_hours">Vistos hace %1$d h</string>
+    <plurals name="find_seen_days">
+        <item quantity="one">Vistos hace %1$d día</item>
+        <item quantity="other">Vistos hace %1$d días</item>
+    </plurals>
+    <string name="find_distance">A %1$s de ti</string>
+    <string name="find_phone_note">Es donde estaba este teléfono la última vez que estuvo conectado a ellos.</string>
+    <string name="find_unknown_place">ubicación guardada</string>
+    <string name="find_map_description">Mapa. Audífonos: %1$s. %2$s.</string>
+    <string name="find_map_credit">© OpenStreetMap</string>
+    <string name="find_recenter">Centrar el mapa en los audífonos</string>
+    <string name="find_directions">Cómo llegar</string>
+    <string name="find_ring">Hacer sonar</string>
+    <string name="find_ring_stop">Parar</string>
+    <string name="find_ring_unavailable">Para hacerlos sonar tienen que estar conectados como salida de audio.</string>
+    <string name="find_ring_muted">El volumen multimedia está a cero: súbelo para oírlos.</string>
+    <string name="find_ring_warning_title">Antes de hacerlos sonar</string>
+    <string name="find_ring_warning">Asegúrate de que nadie los lleva puestos. Los pitidos empiezan suaves, van subiendo y paran a los 30 segundos.</string>
+    <string name="find_cancel">Cancelar</string>
+    <string name="find_allow_always">Permitir siempre</string>
+    <string name="find_only_in_use">Con «Mientras se usa la app» solo se guarda con la app abierta. Para guardar al desconectarlos, elige «Permitir siempre».</string>
+    <string name="find_always_title">Guardar con la app cerrada</string>
+    <string name="find_always_text">Los audífonos suelen desconectarse con la app cerrada. En la siguiente pantalla elige «Permitir todo el tiempo». La posición no sale de este teléfono.</string>
+    <string name="find_always_confirm">Continuar</string>
+    <string name="find_nearby_title">Encontrar cerca</string>
+    <string name="find_nearby_start">Empezar</string>
+    <string name="find_nearby_stop">Parar</string>
+    <string name="find_very_near">Muy cerca</string>
+    <string name="find_near">Cerca</string>
+    <string name="find_far">Lejos</string>
+    <string name="find_no_signal">Sin señal</string>
+    <string name="find_nearby_note">Es orientativo: se guía por la fuerza de la señal. Otros AirPods próximos pueden confundirlo y con el estuche cerrado no emiten.</string>
+    <string name="find_nearby_unsupported">Necesita Android 12 o posterior.</string>
+    <string name="find_nearby_failed">No se pudo buscar. Revisa que el Bluetooth esté encendido y el permiso de dispositivos cercanos.</string>
+    <string name="find_settings">Ubicación</string>
+    <string name="find_save_switch">Guardar la última ubicación</string>
+    <string name="find_on">Activado</string>
+    <string name="find_off">Desactivado</string>
+    <string name="find_delete">Borrar ubicaciones</string>
+    <string name="find_delete_title">¿Borrar las ubicaciones?</string>
+    <string name="find_delete_text">Se borrarán las ubicaciones guardadas y el mapa descargado. No se puede deshacer.</string>
+    <string name="find_delete_confirm">Borrar</string>
+    <string name="find_privacy">Las ubicaciones se guardan solo en este teléfono. Para mostrar el mapa y la dirección se consulta a OpenStreetMap y al servicio de mapas de Android.</string>
+</resources>
