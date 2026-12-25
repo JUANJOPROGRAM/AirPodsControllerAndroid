@@ -8,9 +8,11 @@ import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.AudioPlaybackConfiguration
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import androidx.annotation.MainThread
 import androidx.core.content.ContextCompat
@@ -19,7 +21,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-/** Mientras está en marcha, baja el volumen multimedia si pasa del límite. Nunca lo sube. */
+/**
+ * Mientras está en marcha, baja el volumen multimedia si pasa del límite (nunca lo sube) y avisa
+ * si se escucha muy alto durante un rato.
+ */
 @MainThread
 class VolumeGuard(
     private val context: Context,
@@ -29,6 +34,9 @@ class VolumeGuard(
     private val audio = context.getSystemService(AudioManager::class.java)
     private val handler = Handler(Looper.getMainLooper())
     private val reapply = Runnable { apply() }
+    private val loudCheck = Runnable { apply() }
+    private val monitor = LoudVolumeMonitor()
+    val alert = LoudVolumeAlert(context)
     private var settingsJob: Job? = null
 
     private val volumeReceiver = object : BroadcastReceiver() {
@@ -36,8 +44,14 @@ class VolumeGuard(
     }
 
     private val deviceCallback = object : AudioDeviceCallback() {
-        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = onDevicesChanged()
-        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = onDevicesChanged()
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) = applyNowAndLater()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) = applyNowAndLater()
+    }
+
+    // La música puede empezar con el volumen ya alto, sin ningún cambio de volumen.
+    private val playbackCallback = object : AudioManager.AudioPlaybackCallback() {
+        override fun onPlaybackConfigChanged(configs: MutableList<AudioPlaybackConfiguration>?) =
+            applyNowAndLater()
     }
 
     fun start() {
@@ -49,6 +63,7 @@ class VolumeGuard(
             ContextCompat.RECEIVER_NOT_EXPORTED,
         )
         audio.registerAudioDeviceCallback(deviceCallback, handler)
+        audio.registerAudioPlaybackCallback(playbackCallback, handler)
         // El flujo entrega el valor actual al empezar: el límite se aplica de inmediato.
         settingsJob = CoroutineScope(Dispatchers.Main.immediate).launch {
             settings.limit.collect { apply() }
@@ -61,12 +76,17 @@ class VolumeGuard(
         job.cancel()
         context.unregisterReceiver(volumeReceiver)
         audio.unregisterAudioDeviceCallback(deviceCallback)
+        audio.unregisterAudioPlaybackCallback(playbackCallback)
         handler.removeCallbacks(reapply)
+        handler.removeCallbacks(loudCheck)
+        // Como si el volumen hubiera bajado; se recuerda cuándo fue el último aviso.
+        monitor.update(SystemClock.elapsedRealtime(), current = 0, max = 0, musicActive = false)
+        alert.dismiss()
     }
 
-    private fun onDevicesChanged() {
+    private fun applyNowAndLater() {
         apply()
-        // La ruta del audio tarda un poco en cambiar.
+        // La ruta del audio y el estado de la música tardan un poco en cambiar.
         handler.removeCallbacks(reapply)
         handler.postDelayed(reapply, ROUTE_DELAY_MS)
     }
@@ -74,6 +94,11 @@ class VolumeGuard(
     private fun apply() {
         // Puede llegar un aviso pendiente después de stop().
         if (settingsJob?.isCancelled == true) return
+        applyLimit()
+        checkLoudness()
+    }
+
+    private fun applyLimit() {
         val limit = settings.limit.value
         val target = VolumeLimit.target(
             enabled = limit.enabled,
@@ -87,6 +112,24 @@ class VolumeGuard(
         } catch (e: SecurityException) {
             Log.w(TAG, "Android no permite cambiar el volumen", e)
         }
+    }
+
+    private fun checkLoudness() {
+        handler.removeCallbacks(loudCheck)
+        val current = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        val loud = settings.limit.value.warnLoud &&
+            LoudVolumeMonitor.isLoud(current, max) &&
+            isBluetoothOutput()
+        val check = monitor.update(
+            nowMs = SystemClock.elapsedRealtime(),
+            current = if (loud) current else 0,
+            max = max,
+            musicActive = loud && audio.isMusicActive,
+        )
+        if (!loud) alert.dismiss()
+        if (check.alert) alert.show()
+        check.waitMs?.let { handler.postDelayed(loudCheck, it) }
     }
 
     private companion object {

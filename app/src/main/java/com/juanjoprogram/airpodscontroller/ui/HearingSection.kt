@@ -46,7 +46,7 @@ import kotlin.math.roundToInt
 
 private val THUMB_SIZE = 28.dp
 
-/** Límite del volumen mientras se usan los AirPods. */
+/** Límite y aviso de volumen mientras se usan los AirPods. */
 @Composable
 internal fun HearingSection(modifier: Modifier = Modifier) {
     val settings = LocalContext.current.hearingSettings
@@ -90,8 +90,19 @@ internal fun HearingSection(modifier: Modifier = Modifier) {
                     )
                 }
             }
+            RowSeparator()
+            IosSwitchRow(
+                title = stringResource(R.string.hearing_alert_switch),
+                checked = limit.warnLoud,
+                onClick = { settings.setWarnLoud(!limit.warnLoud) },
+                stateText = stringResource(
+                    if (limit.warnLoud) R.string.hearing_enabled else R.string.hearing_disabled,
+                ),
+            )
         }
-        SectionFooter(stringResource(R.string.hearing_explanation))
+        SectionFooter(
+            stringResource(R.string.hearing_explanation) + " " + stringResource(R.string.hearing_alert_footer),
+        )
     }
 }
 

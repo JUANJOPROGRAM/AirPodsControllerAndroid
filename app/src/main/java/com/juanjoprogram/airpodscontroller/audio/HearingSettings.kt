@@ -14,6 +14,8 @@ val Context.hearingSettings: HearingSettings
 data class HearingLimit(
     val enabled: Boolean = false,
     val percent: Int = VolumeLimit.DEFAULT_PERCENT,
+    /** Avisar si se escucha muy alto durante un rato. */
+    val warnLoud: Boolean = true,
 )
 
 /** Ajustes de «Cuidado de la audición». */
@@ -24,6 +26,7 @@ class HearingSettings(context: Context) {
         HearingLimit(
             enabled = prefs.getBoolean(ENABLED, false),
             percent = VolumeLimit.sanitizePercent(prefs.getInt(PERCENT, VolumeLimit.DEFAULT_PERCENT)),
+            warnLoud = prefs.getBoolean(WARN_LOUD, true),
         ),
     )
     val limit: StateFlow<HearingLimit> = _limit.asStateFlow()
@@ -32,16 +35,20 @@ class HearingSettings(context: Context) {
 
     fun setPercent(percent: Int) = save { it.copy(percent = VolumeLimit.sanitizePercent(percent)) }
 
+    fun setWarnLoud(warn: Boolean) = save { it.copy(warnLoud = warn) }
+
     private fun save(change: (HearingLimit) -> HearingLimit) {
         val new = _limit.updateAndGet(change)
         prefs.edit {
             putBoolean(ENABLED, new.enabled)
             putInt(PERCENT, new.percent)
+            putBoolean(WARN_LOUD, new.warnLoud)
         }
     }
 
     private companion object {
         const val ENABLED = "activado"
         const val PERCENT = "porcentaje"
+        const val WARN_LOUD = "avisar_alto"
     }
 }

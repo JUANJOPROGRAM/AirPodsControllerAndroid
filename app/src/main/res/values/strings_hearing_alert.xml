@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hearing_alert_switch">Avisar si está muy alto</string>
+    <string name="hearing_alert_footer">Si escuchas muy alto durante un rato, aparecerá un aviso.</string>
+    <string name="hearing_alert_title">Volumen alto</string>
+    <string name="hearing_alert_text">Escuchar así mucho tiempo puede dañar tu audición.</string>
+    <string name="hearing_alert_lower">Bajar volumen</string>
+    <string name="hearing_alert_channel">Cuidado de la audición</string>
+</resources>

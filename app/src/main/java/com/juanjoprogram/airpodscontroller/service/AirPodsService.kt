@@ -47,6 +47,7 @@ class AirPodsService : Service() {
                 ?.let { name -> ListeningMode.entries.firstOrNull { it.name == name } }
                 ?.let { airPodsRepository.setMode(it) }
         }
+        if (intent?.action == ACTION_LOWER_VOLUME) volumeGuard.alert.lowerVolume()
         volumeGuard.start()
         observe()
         return START_NOT_STICKY
@@ -151,6 +152,7 @@ class AirPodsService : Service() {
         private const val NOTIFICATION_ID = 1
         private const val ACTION_SET_MODE = "com.juanjoprogram.airpodscontroller.SET_MODE"
         private const val EXTRA_MODE = "mode"
+        const val ACTION_LOWER_VOLUME = "com.juanjoprogram.airpodscontroller.LOWER_VOLUME"
 
         fun start(context: Context) {
             if (!hasBluetoothPermission(context)) return
