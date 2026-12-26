@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RootNamespace>ControlAirPods.Scene.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+    <ProjectReference Include="../../src/Core/ControlAirPods.Core.csproj" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Solo la lógica pura, para no arrastrar WinUI a las pruebas. -->
+    <Compile Include="../../src/Scene/Logic/*.cs" LinkBase="Logic" />
+    <Content Include="../../../app/src/main/assets/models/*.mesh" Link="models/%(Filename).mesh" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

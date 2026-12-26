@@ -1,4 +1,4 @@
-name: Compilar y probar
+name: Compilar y probar (Android)
 
 on:
   push:
