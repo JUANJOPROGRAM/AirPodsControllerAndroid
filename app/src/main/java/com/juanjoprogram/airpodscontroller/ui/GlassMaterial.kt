@@ -49,7 +49,7 @@ internal data class GlassMaterial(val blur: Float, val veil: Float, val dim: Flo
         // Tres puntos de referencia; entre ellos se pasa de forma continua.
         private val Opaque = GlassMaterial(blur = 14f, veil = 0.88f, dim = 0.72f, power = 0.6f)
         private val Balanced = GlassMaterial(blur = 3f, veil = 0.17f, dim = 0.62f, power = 1f)
-        private val Clear = GlassMaterial(blur = 0.5f, veil = 0.02f, dim = 0.35f, power = 1.1f)
+        private val Clear = GlassMaterial(blur = 0.5f, veil = 0.12f, dim = 0.5f, power = 1.1f)
 
         fun at(clarity: Int): GlassMaterial {
             val level = clarity.coerceIn(0, 100) / 50f
