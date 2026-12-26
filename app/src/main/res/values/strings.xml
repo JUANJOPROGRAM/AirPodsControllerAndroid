@@ -61,6 +61,15 @@
     <string name="candidate_connected">Conectado</string>
     <string name="candidate_disconnected">Desconectado</string>
 
+    <string name="glass_title">Liquid Glass</string>
+    <string name="glass_level">Cristal de la barra</string>
+    <string name="glass_value">%1$s · %2$d</string>
+    <string name="glass_opaque">Opaco</string>
+    <string name="glass_balanced">Equilibrado</string>
+    <string name="glass_clear">Translúcido</string>
+    <string name="glass_min">Más opaco</string>
+    <string name="glass_max">Más translúcido</string>
+    <string name="glass_explanation">Desliza y mira la barra de abajo: cambia al momento. Con el nivel más translúcido, los iconos pueden leerse peor sobre fondos claros.</string>
     <string name="overlay_title">Ventana al conectar</string>
     <string name="overlay_explanation">Permite mostrar una ventana con la batería y los modos cuando se conecten los audífonos.</string>
     <string name="overlay_enabled">Activada</string>

@@ -27,6 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.juanjoprogram.airpodscontroller.R
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsDevice
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
@@ -58,6 +60,7 @@ internal fun MainContent(
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     val saved = rememberSaveableStateHolder()
     val backdrop = rememberGlassBackdrop()
+    val clarity = LocalContext.current.glassSettings.clarity.collectAsStateWithLifecycle()
     val navigation = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
     val padding = PaddingValues(bottom = navigation + GlassTabBarSpace)
 
@@ -106,6 +109,7 @@ internal fun MainContent(
             tabs = MainTab.entries,
             selected = tab,
             backdrop = backdrop,
+            clarity = { clarity.value },
             onSelect = { tab = it },
             modifier = Modifier
                 .align(Alignment.BottomCenter)

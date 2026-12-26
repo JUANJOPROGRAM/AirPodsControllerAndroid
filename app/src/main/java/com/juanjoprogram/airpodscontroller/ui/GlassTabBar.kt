@@ -156,6 +156,9 @@ float rim(float2 normal, float distance) {
 """
 
 private const val BAR_SHADER = LENS + """
+uniform float dim;
+uniform float veil;
+
 half4 main(float2 p) {
     float3 shape = capsule(p - center);
     float t = clamp(1.0 + shape.z / edge, 0.0, 1.0);
@@ -164,8 +167,8 @@ half4 main(float2 p) {
     half grey = dot(color, half3(0.299, 0.587, 0.114));
     color = mix(half3(grey), color, 1.35);
     // Lo oscuro se ve casi tal cual; lo muy claro se apaga para que se lean los iconos.
-    color *= 1.0 - 0.62 * grey;
-    color = mix(color, half3(0.27, 0.27, 0.29), 0.17);
+    color *= 1.0 - dim * grey;
+    color = mix(color, half3(0.27, 0.27, 0.29), veil);
     color += half3(rim(shape.xy, shape.z));
     return half4(clamp(color, 0.0, 1.0), 1.0);
 }
@@ -202,13 +205,18 @@ private class GlassShaders {
     private val drop = RuntimeShader(DROP_SHADER)
 
     private var barSize = Size.Unspecified
+    private var barMaterial: GlassMaterial? = null
     private var barEffect: RenderEffect? = null
 
-    /** El mismo mientras no cambie el tamaño: así Android no recalcula el cristal si nada se mueve. */
-    fun bar(size: Size, blur: Float, dp: Float): RenderEffect {
-        barEffect?.let { if (size == barSize) return it }
+    /** El mismo mientras no cambien el tamaño ni el nivel: así Android no recalcula el cristal si nada se mueve. */
+    fun bar(size: Size, material: GlassMaterial, dp: Float): RenderEffect {
+        barEffect?.let { if (size == barSize && material == barMaterial) return it }
         barSize = size
-        bar.lens(Offset(size.width / 2, size.height / 2), Size(size.width / 2, size.height / 2), 22 * dp, 44 * dp, dp)
+        barMaterial = material
+        val blur = material.blur * dp
+        bar.setFloatUniform("dim", material.dim)
+        bar.setFloatUniform("veil", material.veil)
+        bar.lens(Offset(size.width / 2, size.height / 2), Size(size.width / 2, size.height / 2), 22 * dp, 44 * dp * material.power, dp)
         return RenderEffect.createChainEffect(
             RenderEffect.createRuntimeShaderEffect(bar, "content"),
             RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP),
@@ -232,13 +240,15 @@ private class GlassShaders {
 
 /**
  * Barra de pestañas flotante de cristal líquido, como la de iOS. Se toca o, al mantener pulsado,
- * sale una gota que se arrastra de una pestaña a otra.
+ * sale una gota que se arrastra de una pestaña a otra. [clarity], de 0 a 100, se lee al dibujar:
+ * cambiarla no recompone nada.
  */
 @Composable
 internal fun GlassTabBar(
     tabs: List<MainTab>,
     selected: MainTab,
     backdrop: GlassBackdrop,
+    clarity: () -> Int,
     onSelect: (MainTab) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -349,7 +359,7 @@ internal fun GlassTabBar(
                 .fillMaxSize()
                 .shadow(elevation = 8.dp, shape = CircleShape, clip = true)
                 .drawBehind {
-                    drawGlass(glass, backdrop, origin, shaders)
+                    drawGlass(glass, backdrop, origin, shaders, GlassMaterial.at(clarity()))
                     // Con cristal, al levantarse la sustituye la gota.
                     val rest = if (shaders == null) 1f else (1f - lift).coerceIn(0f, 1f)
                     val shape = dropShape(motion.position, motion.velocity, lift, tabs.size, rtl)
@@ -383,7 +393,13 @@ private val PILL_INSET = 4.dp
 private val DROP_MARGIN = 28.dp
 private const val HOLD_MS = 130L
 
-private fun DrawScope.drawGlass(glass: GraphicsLayer, backdrop: GlassBackdrop, origin: Offset, shaders: GlassShaders?) {
+private fun DrawScope.drawGlass(
+    glass: GraphicsLayer,
+    backdrop: GlassBackdrop,
+    origin: Offset,
+    shaders: GlassShaders?,
+    material: GlassMaterial,
+) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
         drawRect(AirPodsColors.CardSecondary.copy(alpha = 0.96f))
         drawRim(Rect(Offset.Zero, size), alpha = 0.14f)
@@ -391,9 +407,9 @@ private fun DrawScope.drawGlass(glass: GraphicsLayer, backdrop: GlassBackdrop, o
     }
     val lens = shaders != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     glass.renderEffect = if (lens) {
-        shaders.bar(size, blur = 3.dp.toPx(), dp = 1.dp.toPx())
+        shaders.bar(size, material, dp = 1.dp.toPx())
     } else {
-        RenderEffect.createBlurEffect(8.dp.toPx(), 8.dp.toPx(), Shader.TileMode.CLAMP)
+        (5 + material.blur).dp.toPx().let { RenderEffect.createBlurEffect(it, it, Shader.TileMode.CLAMP) }
     }.asComposeRenderEffect()
     glass.clip = true
     glass.record(size = IntSize(size.width.roundToInt(), size.height.roundToInt())) {
@@ -402,7 +418,7 @@ private fun DrawScope.drawGlass(glass: GraphicsLayer, backdrop: GlassBackdrop, o
     }
     drawLayer(glass)
     if (!lens) {
-        drawRect(AirPodsColors.CardSecondary.copy(alpha = 0.55f))
+        drawRect(AirPodsColors.CardSecondary.copy(alpha = material.plainVeil))
         drawRim(Rect(Offset.Zero, size), alpha = 0.16f)
     }
 }

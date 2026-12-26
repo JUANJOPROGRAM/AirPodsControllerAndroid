@@ -36,7 +36,7 @@ import com.juanjoprogram.airpodscontroller.R
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsDevice
 import com.juanjoprogram.airpodscontroller.bluetooth.AirPodsUiState
 
-/** Ajustes: dispositivos, centro de control, ventana, actualizaciones y diagnóstico. */
+/** Ajustes: dispositivos, centro de control, ventana, cristal, actualizaciones y diagnóstico. */
 @Composable
 internal fun SettingsTab(
     state: AirPodsUiState,
@@ -79,6 +79,8 @@ internal fun SettingsTab(
             }
             if (!canDrawOverlays) SectionFooter(stringResource(R.string.overlay_explanation))
         }
+
+        GlassSection(Modifier.padding(top = SECTION_SPACING))
 
         UpdateCard(Modifier.padding(top = SECTION_SPACING))
 
