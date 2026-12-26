@@ -17,6 +17,8 @@
     <SelfContained>true</SelfContained>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <!-- Un solo .exe portátil: lo nativo se extrae a una carpeta temporal la primera vez. -->
+    <!-- Con el nombre genérico, los estilos se encuentran aunque el usuario renombre el .exe. -->
+    <ProjectPriFileName>resources.pri</ProjectPriFileName>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <EnableMsixTooling>true</EnableMsixTooling>

@@ -59,8 +59,8 @@ public sealed class UpdateTest : IDisposable
         string root = Directory.CreateTempSubdirectory().FullName;
         try
         {
-            string current = Directory.CreateDirectory(Path.Combine(root, ".net", "ControlAirPods", "nueva")).FullName;
-            string old = Directory.CreateDirectory(Path.Combine(root, ".net", "ControlAirPods", "vieja")).FullName;
+            string current = Directory.CreateDirectory(Path.Combine(root, ".net", "ControlAirPods-PC-1.0.0", "nueva")).FullName;
+            string old = Directory.CreateDirectory(Path.Combine(root, ".net", "ControlAirPods-PC-1.0.0", "vieja")).FullName;
             string other = Directory.CreateDirectory(Path.Combine(root, ".net", "OtraApp")).FullName;
             UpdateService.RemoveOldExtractions(current + Path.DirectorySeparatorChar);
             Assert.True(Directory.Exists(current) && Directory.Exists(other));

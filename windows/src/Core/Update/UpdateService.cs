@@ -63,13 +63,13 @@ public sealed class UpdateService : IUpdateService
     }
 
     /// <summary>
-    /// El .exe único se extrae en %TEMP%\.net\ControlAirPods\(código de la versión): al cambiar de
+    /// El .exe único se extrae en %TEMP%\.net\(nombre del .exe)\(código de la versión): al cambiar de
     /// versión, la carpeta anterior ya no sirve y ocupa unos 200 MB.
     /// </summary>
     internal static void RemoveOldExtractions(string current)
     {
         var folder = new DirectoryInfo(Path.TrimEndingDirectorySeparator(current));
-        if (folder.Parent is not { Name: "ControlAirPods", Parent.Name: ".net" } versions) return;
+        if (folder.Parent is not { Parent.Name: ".net" } versions || !versions.Name.StartsWith("ControlAirPods", StringComparison.OrdinalIgnoreCase)) return;
         foreach (DirectoryInfo old in versions.EnumerateDirectories().Where(d => !d.Name.Equals(folder.Name, StringComparison.OrdinalIgnoreCase)))
         {
             try
