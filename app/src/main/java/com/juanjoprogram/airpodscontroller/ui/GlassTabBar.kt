@@ -158,6 +158,7 @@ float rim(float2 normal, float distance) {
 private const val BAR_SHADER = LENS + """
 uniform float dim;
 uniform float veil;
+uniform float veilTone;
 
 half4 main(float2 p) {
     float3 shape = capsule(p - center);
@@ -168,7 +169,7 @@ half4 main(float2 p) {
     color = mix(half3(grey), color, 1.35);
     // Lo oscuro se ve casi tal cual; lo muy claro se apaga para que se lean los iconos.
     color *= 1.0 - dim * grey;
-    color = mix(color, half3(0.27, 0.27, 0.29), veil);
+    color = mix(color, half3(veilTone, veilTone, veilTone + 0.02), veil);
     color += half3(rim(shape.xy, shape.z));
     return half4(clamp(color, 0.0, 1.0), 1.0);
 }
@@ -216,6 +217,7 @@ private class GlassShaders {
         val blur = material.blur * dp
         bar.setFloatUniform("dim", material.dim)
         bar.setFloatUniform("veil", material.veil)
+        bar.setFloatUniform("veilTone", material.tone)
         bar.lens(Offset(size.width / 2, size.height / 2), Size(size.width / 2, size.height / 2), 22 * dp, 44 * dp * material.power, dp)
         return RenderEffect.createChainEffect(
             RenderEffect.createRuntimeShaderEffect(bar, "content"),

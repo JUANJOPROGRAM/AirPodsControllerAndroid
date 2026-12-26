@@ -7,7 +7,7 @@ import org.junit.Test
 class GlassMaterialTest {
     @Test
     fun `el equilibrado es el aspecto de siempre`() {
-        assertEquals(GlassMaterial(blur = 3f, veil = 0.17f, dim = 0.62f, power = 1f), GlassMaterial.at(50))
+        assertEquals(GlassMaterial(blur = 3f, veil = 0.17f, dim = 0.62f, power = 1f, tone = 0.27f), GlassMaterial.at(50))
     }
 
     @Test
